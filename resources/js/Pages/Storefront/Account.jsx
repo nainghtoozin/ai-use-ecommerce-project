@@ -1,5 +1,9 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { Head, Link, useForm, usePage, router } from '@inertiajs/react';
+import ProfileMobile from '@/Components/AccountMobile/ProfileMobile';
+import AddressesMobile from '@/Components/AccountMobile/AddressesMobile';
+import PreferencesMobile from '@/Components/AccountMobile/PreferencesMobile';
+import SecurityMobile from '@/Components/AccountMobile/SecurityMobile';
 import ShopLayout from '@/Layouts/ShopLayout';
 import { useTheme } from '@/Contexts/ThemeContext';
 import { useTranslation } from '@/Utils/useTranslation';
@@ -9,7 +13,7 @@ import {
     Package, Camera, Mail, Phone, Save, Eye, EyeOff,
     Loader2, ArrowRight, Home, ChevronRight, AlertCircle,
     Globe, Bell, Shield, Trash2, Info, Sun, Moon, Monitor,
-    Calendar, MailCheck, X
+    Calendar, MailCheck, X, Heart, ShoppingCart, LogOut, ArrowLeft, Edit3
 } from 'lucide-react';
 
 const tabs = [
@@ -627,14 +631,180 @@ export default function Account({ tenant, customer, orderStats, recentOrders, mu
     const storeSlug = tenant.slug;
     const [activeTab, setActiveTab] = useState(defaultTab || 'dashboard');
 
+    const [mobileView, setMobileView] = useState('home');
+
+    const mobileMenuItems = [
+        { key: 'profile', label: 'Personal Profile', desc: 'Manage your personal information', icon: User, color: 'text-blue-600' },
+        { key: 'addresses', label: 'My Addresses', desc: 'Manage delivery addresses', icon: MapPin, color: 'text-emerald-600' },
+        { key: 'preferences', label: 'Preferences', desc: 'Customize your account preferences', icon: Palette, color: 'text-purple-600' },
+        { key: 'security', label: 'Security', desc: 'Password and account security', icon: Shield, color: 'text-amber-600' },
+    ];
+
+    const mobileShoppingItems = [
+        { key: 'orders', label: 'My Orders', desc: 'View order history', icon: ShoppingBag, href: route('storefront.customer.orders', { store_slug: storeSlug }) },
+        { key: 'wishlist', label: 'Wishlist', desc: 'Saved products', icon: Heart, href: '/wishlist' },
+        { key: 'cart', label: 'Shopping Cart', desc: 'View cart items', icon: ShoppingCart, href: route('storefront.cart', { store_slug: storeSlug }) },
+    ];
+
     return (
         <ShopLayout>
             <Head title={`My Account - ${storefront?.identity?.site_title || tenant.name}`} />
 
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            {/* ===== MOBILE LAYOUT (md:hidden) ===== */}
+            <div className="md:hidden pb-24">
+                {mobileView === 'home' && (
+                    <div className="px-4 pt-4 space-y-4">
+                        {/* Profile header */}
+                        <div className="flex items-center gap-3 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-4">
+                            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xl font-bold shrink-0">
+                                {customer.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div className="min-w-0 flex-1">
+                                <h1 className="text-base font-bold text-gray-900 dark:text-white truncate">{customer.name}</h1>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">Member since {new Date(customer.member_since).toLocaleDateString()}</p>
+                            </div>
+                            <button onClick={() => setMobileView('profile')} className="shrink-0 p-2 text-gray-400 hover:text-blue-600 transition-colors" aria-label="Edit profile">
+                                <Edit3 className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        {/* Order overview */}
+                        <div>
+                            <h2 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2 px-1">Order Overview</h2>
+                            <div className="grid grid-cols-3 gap-2">
+                                <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-3 text-center">
+                                    <p className="text-lg font-bold text-gray-900 dark:text-white">{orderStats.total}</p>
+                                    <p className="text-[11px] text-gray-500 dark:text-gray-400">Total</p>
+                                </div>
+                                <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-3 text-center">
+                                    <p className="text-lg font-bold text-yellow-600">{orderStats.pending}</p>
+                                    <p className="text-[11px] text-gray-500 dark:text-gray-400">Pending</p>
+                                </div>
+                                <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-3 text-center">
+                                    <p className="text-lg font-bold text-blue-600">{orderStats.processing}</p>
+                                    <p className="text-[11px] text-gray-500 dark:text-gray-400">Processing</p>
+                                </div>
+                                <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-3 text-center">
+                                    <p className="text-lg font-bold text-indigo-600">{orderStats.shipped}</p>
+                                    <p className="text-[11px] text-gray-500 dark:text-gray-400">Shipped</p>
+                                </div>
+                                <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-3 text-center">
+                                    <p className="text-lg font-bold text-green-600">{orderStats.delivered}</p>
+                                    <p className="text-[11px] text-gray-500 dark:text-gray-400">Delivered</p>
+                                </div>
+                                <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-3 text-center">
+                                    <p className="text-lg font-bold text-red-600">{orderStats.cancelled}</p>
+                                    <p className="text-[11px] text-gray-500 dark:text-gray-400">Cancelled</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Recent orders */}
+                        {recentOrders?.length > 0 && (
+                            <div>
+                                <div className="flex items-center justify-between mb-2 px-1">
+                                    <h2 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Recent Orders</h2>
+                                    <Link href={route('storefront.customer.orders', { store_slug: storeSlug })} className="text-xs text-blue-600 font-medium">View All</Link>
+                                </div>
+                                <div className="space-y-2">
+                                    {recentOrders.slice(0, 3).map((order) => (
+                                        <Link
+                                            key={order.id}
+                                            href={route('storefront.customer.orders.show', { store_slug: storeSlug, order: order.id })}
+                                            className="flex items-center justify-between p-3 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm"
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">Order #{order.invoice_number}</p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400">{new Date(order.created_at).toLocaleDateString()}</p>
+                                            </div>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                                                    order.order_status === 'delivered' ? 'bg-green-50 text-green-700' :
+                                                    order.order_status === 'cancelled' ? 'bg-red-50 text-red-700' :
+                                                    'bg-blue-50 text-blue-700'
+                                                }`}>{order.order_status}</span>
+                                                <ChevronRight className="w-4 h-4 text-gray-400" />
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Account menu */}
+                        <div>
+                            <h2 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2 px-1">My Account</h2>
+                            <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm divide-y divide-gray-100 dark:divide-gray-800">
+                                {mobileMenuItems.map((item) => {
+                                    const Icon = item.icon;
+                                    return (
+                                        <button
+                                            key={item.key}
+                                            onClick={() => setMobileView(item.key)}
+                                            className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+                                        >
+                                            <Icon className={`w-5 h-5 ${item.color} shrink-0`} />
+                                            <div className="flex-1 min-w-0">
+                                                <p className="text-sm font-medium text-gray-900 dark:text-white">{item.label}</p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{item.desc}</p>
+                                            </div>
+                                            <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2 px-1">My Shopping</h2>
+                            <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm divide-y divide-gray-100 dark:divide-gray-800">
+                                {mobileShoppingItems.map((item) => {
+                                    const Icon = item.icon;
+                                    return (
+                                        <Link
+                                            key={item.key}
+                                            href={item.href}
+                                            className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+                                        >
+                                            <Icon className="w-5 h-5 text-blue-600 shrink-0" />
+                                            <div className="flex-1 min-w-0">
+                                                <p className="text-sm font-medium text-gray-900 dark:text-white">{item.label}</p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{item.desc}</p>
+                                            </div>
+                                            <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={() => router.post(route('logout'))}
+                            className="w-full flex items-center gap-3 px-4 py-3.5 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                        >
+                            <LogOut className="w-5 h-5 shrink-0" />
+                            <span className="text-sm font-medium">Logout</span>
+                        </button>
+                    </div>
+                )}
+
+                {mobileView !== 'home' && (
+                    <div className="px-4 pt-4 pb-24">
+                        <div className="space-y-4">
+                            {mobileView === 'profile' && <ProfileMobile tenant={tenant} customer={customer} mustVerifyEmail={mustVerifyEmail} status={status} onBack={() => setMobileView('home')} />}
+                            {mobileView === 'addresses' && <AddressesMobile tenant={tenant} customer={customer} onBack={() => setMobileView('home')} />}
+                            {mobileView === 'preferences' && <PreferencesMobile tenant={tenant} customer={customer} onBack={() => setMobileView('home')} />}
+                            {mobileView === 'security' && <SecurityMobile tenant={tenant} customer={customer} status={status} onBack={() => setMobileView('home')} />}
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* ===== DESKTOP LAYOUT (hidden on mobile) ===== */}
+            <div className="hidden md:block max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                     <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-lg font-bold shrink-0">
+                        <div className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-lg md:text-xl font-bold shrink-0">
                             {customer.name.charAt(0).toUpperCase()}
                         </div>
                         <div>
