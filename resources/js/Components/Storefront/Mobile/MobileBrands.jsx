@@ -12,7 +12,7 @@ export default function MobileBrands({ brands, title = 'Featured Brands', descri
 
     return (
         <section className="px-3">
-            <div className="flex items-center justify-between mb-2">
+            <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-base font-bold text-gray-900 dark:text-gray-100">{title}</h2>
                 <Link
                     href={tenant ? `/store/${tenant.slug}/brands` : '/brands'}
@@ -22,24 +22,42 @@ export default function MobileBrands({ brands, title = 'Featured Brands', descri
                     View All &rarr;
                 </Link>
             </div>
-            <div className="flex gap-2 overflow-x-auto snap-x pb-2">
-                {brands.slice(0, 8).map((brand) => {
+            <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {brands.slice(0, 12).map((brand) => {
                     const logoUrl = brand.logo_url || assetUrl(brand.logo);
                     const showLogo = logoUrl && !failedImages[brand.id];
+
                     return (
                         <Link
                             key={brand.id}
                             href={tenant ? `/store/${tenant.slug}/brands/${brand.id}` : `/brands/${brand.id}`}
-                            className="snap-start shrink-0 w-20 flex flex-col items-center gap-1.5 p-2.5 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm"
+                            className="w-[132px] shrink-0 snap-start overflow-hidden rounded-2xl border border-gray-100 bg-white p-3 shadow-sm transition-transform active:scale-[0.98] dark:border-gray-800 dark:bg-gray-900"
                         >
-                            {showLogo ? (
-                                <img src={logoUrl} alt={brand.name} className="w-10 h-10 object-contain" loading="lazy" onError={() => handleImageError(brand.id)} />
-                            ) : (
-                                <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 font-bold">
-                                    {brand.name?.charAt(0)?.toUpperCase() || 'B'}
+                            <div className="flex flex-col items-center gap-2 text-center">
+                                <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-gray-50 dark:bg-gray-800">
+                                    {showLogo ? (
+                                        <img
+                                            src={logoUrl}
+                                            alt={brand.name}
+                                            className="max-h-16 max-w-16 object-contain"
+                                            loading="lazy"
+                                            onError={() => handleImageError(brand.id)}
+                                        />
+                                    ) : (
+                                        <span className="text-xl font-bold text-gray-400 dark:text-gray-500">
+                                            {brand.name?.charAt(0)?.toUpperCase() || 'B'}
+                                        </span>
+                                    )}
                                 </div>
-                            )}
-                            <span className="text-[10px] font-medium text-gray-900 dark:text-gray-100 text-center line-clamp-1 w-full">{brand.name}</span>
+                                <h3 className="w-full truncate text-xs font-semibold text-gray-900 dark:text-gray-100">
+                                    {brand.name}
+                                </h3>
+                                {brand.products_count > 0 && (
+                                    <p className="text-[10px] text-gray-400 dark:text-gray-500">
+                                        {brand.products_count} items
+                                    </p>
+                                )}
+                            </div>
                         </Link>
                     );
                 })}

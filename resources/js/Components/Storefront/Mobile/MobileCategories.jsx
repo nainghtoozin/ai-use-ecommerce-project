@@ -12,7 +12,7 @@ export default function MobileCategories({ categories, title = 'Categories', des
 
     return (
         <section className="px-3">
-            <div className="flex items-center justify-between mb-2">
+            <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-base font-bold text-gray-900 dark:text-gray-100">{title}</h2>
                 <Link
                     href={tenant ? `/store/${tenant.slug}/products` : '/?categories=all'}
@@ -22,25 +22,44 @@ export default function MobileCategories({ categories, title = 'Categories', des
                     View All &rarr;
                 </Link>
             </div>
-            <div className="grid grid-cols-3 gap-2">
-                {categories.slice(0, 6).map((category) => {
+            <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {categories.slice(0, 12).map((category) => {
                     const imageUrl = category.image_url || assetUrl(category.image);
                     const showImage = imageUrl && !failedImages[category.id];
+
                     return (
                         <Link
                             key={category.id}
                             href={tenant ? `/store/${tenant.slug}/products?category=${category.id}` : `/?category=${category.id}`}
-                            className="flex flex-col items-center gap-1.5 p-2.5 bg-white dark:bg-gray-900 rounded-xl border border-gray-100 dark:border-gray-800 shadow-sm"
+                            className="w-[156px] shrink-0 snap-start overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-transform active:scale-[0.98] dark:border-gray-800 dark:bg-gray-900"
                         >
-                            <div className="w-10 h-10 rounded-full bg-gray-50 dark:bg-gray-800 flex items-center justify-center overflow-hidden">
+                            <div className="relative aspect-[4/3] overflow-hidden bg-gray-50 dark:bg-gray-800">
                                 {showImage ? (
-                                    <img src={imageUrl} alt={category.name} className="w-8 h-8 object-contain" loading="lazy" onError={() => handleImageError(category.id)} />
+                                    <img
+                                        src={imageUrl}
+                                        alt={category.name}
+                                        className="h-full w-full object-contain p-2"
+                                        loading="lazy"
+                                        onError={() => handleImageError(category.id)}
+                                    />
                                 ) : (
-                                    <span className="text-gray-400 text-sm">#</span>
+                                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800">
+                                        <span className="text-2xl font-bold text-gray-400 dark:text-gray-500">
+                                            {category.name?.charAt(0)?.toUpperCase() || 'C'}
+                                        </span>
+                                    </div>
                                 )}
                             </div>
-                            <span className="text-[11px] font-medium text-gray-900 dark:text-gray-100 text-center line-clamp-1">{category.name}</span>
-                            {category.products_count > 0 && <span className="text-[10px] text-gray-400">{category.products_count}</span>}
+                            <div className="p-3">
+                                <h3 className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                    {category.name}
+                                </h3>
+                                {category.products_count > 0 && (
+                                    <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">
+                                        {category.products_count} items
+                                    </p>
+                                )}
+                            </div>
                         </Link>
                     );
                 })}

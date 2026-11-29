@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { sanitizeStorefrontHtml } from '@/Utils/sanitizeStorefrontHtml';
+import { ArrowRight } from 'lucide-react';
 
 export default function MobileHero({ store, websiteInfo, storefront }) {
     const identity = storefront?.identity || {};
@@ -65,7 +66,7 @@ export default function MobileHero({ store, websiteInfo, storefront }) {
     return (
         <section className="px-3 pt-3">
             <div
-                className="relative overflow-hidden rounded-2xl text-white shadow-md"
+                className="relative overflow-hidden rounded-3xl text-white shadow-lg"
                 style={{ background: 'linear-gradient(135deg, var(--storefront-color-primary, #3B82F6), var(--storefront-color-secondary, #1D4ED8))' }}
             >
                 {!isTextOnly && (
@@ -114,9 +115,10 @@ export default function MobileHero({ store, websiteInfo, storefront }) {
                         <div className="mt-3">
                             <a
                                 href={buttonHref}
-                                className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white text-indigo-700 font-semibold text-sm rounded-xl shadow"
+                                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 shadow transition-transform duration-200 active:scale-[0.97]"
                             >
                                 {configuration.button_text}
+                                <ArrowRight className="h-4 w-4" />
                             </a>
                         </div>
                     )}

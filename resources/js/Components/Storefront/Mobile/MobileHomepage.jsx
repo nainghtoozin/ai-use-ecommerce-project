@@ -4,6 +4,7 @@ import MobilePromotions from '@/Components/Storefront/Mobile/MobilePromotions';
 import MobileCategories from '@/Components/Storefront/Mobile/MobileCategories';
 import MobileBrands from '@/Components/Storefront/Mobile/MobileBrands';
 import MobileFeaturedProducts from '@/Components/Storefront/Mobile/MobileFeaturedProducts';
+import MobileProductShowcase from '@/Components/Storefront/Mobile/MobileProductShowcase';
 import MobileStoreHighlights from '@/Components/Storefront/Mobile/MobileStoreHighlights';
 import MobileBrandStory from '@/Components/Storefront/Mobile/MobileBrandStory';
 import MobileCallToAction from '@/Components/Storefront/Mobile/MobileCallToAction';
@@ -68,7 +69,7 @@ export default function MobileHomepage({ sections = [], tenant, storefront, webs
                             : null;
                     case 'product_showcase':
                         return data.products?.length
-                            ? <MobileFeaturedProducts key={section.id || section.type} products={data.products} title={config.title || 'Product Showcase'} subtitle={config.description || ''} onAddToCart={onAddToCart} onSelectVariant={onSelectVariant} addingId={addingId} />
+                            ? <MobileProductShowcase key={section.id || section.type} products={data.products} title={config.title || 'Product Showcase'} subtitle={config.description || ''} onAddToCart={onAddToCart} onSelectVariant={onSelectVariant} addingId={addingId} />
                             : null;
                     case 'store_highlights':
                         return data.items?.some((i) => hasText(i.title) || hasText(i.description))
