@@ -11,6 +11,7 @@ import StoreHighlights from '@/Components/Storefront/StoreHighlights';
 import BrandStorySection from '@/Components/Storefront/BrandStorySection';
 import CtaSection from '@/Components/Storefront/CtaSection';
 import EmptyStoreState from '@/Components/Storefront/EmptyStoreState';
+import MobileHomepage from '@/Components/Storefront/Mobile/MobileHomepage';
 import VariantSelectModal from '@/Components/VariantSelectModal';
 import { useCart } from '@/Hooks/useCart';
 
@@ -38,6 +39,16 @@ export default function StoreIndex({ tenant, previewMode = null }) {
     const sortedSections = useMemo(
         () => sections.slice().sort((a, b) => a.position - b.position),
         [sections]
+    );
+
+    const mobileSections = useMemo(
+        () => sortedSections.filter((section) => !(section.enabled === false || section.enabled === 0) && section.mobile_visible !== false),
+        [sortedSections]
+    );
+
+    const desktopSections = useMemo(
+        () => sortedSections.filter((section) => !(section.enabled === false || section.enabled === 0) && section.desktop_visible !== false),
+        [sortedSections]
     );
 
     const hasAnyVisibleSection = useMemo(() => {
@@ -112,7 +123,20 @@ export default function StoreIndex({ tenant, previewMode = null }) {
     return (
         <ShopLayout previewMode={previewMode}>
             <Head title={storefront?.identity?.site_title || storefront?.identity?.name || tenant.name} />
-            {sortedSections.map(renderSection)}
+            <div className="md:hidden storefront-mobile-homepage">
+                <MobileHomepage
+                    sections={mobileSections}
+                    tenant={tenant}
+                    storefront={storefront}
+                    websiteInfo={website_info}
+                    onAddToCart={handleAddToCart}
+                    onSelectVariant={handleSelectVariant}
+                    addingId={addingId}
+                />
+            </div>
+            <div className="hidden md:block">
+                {desktopSections.map(renderSection)}
+            </div>
             {!hasAnyVisibleSection && <EmptyStoreState storeName={storefront?.identity?.site_title || tenant.name} />}
             {variableProduct && (
                 <VariantSelectModal
