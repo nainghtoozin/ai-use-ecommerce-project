@@ -99,7 +99,20 @@ class StorefrontCustomerController extends Controller
             'cancelled' => $user->orders()->where('order_status', Order::ORDER_STATUS_CANCELLED)->count(),
         ];
 
-        $addressesCount = $user->addresses()->count();
+        $addressesCount = CustomerAddress::where('tenant_id', $tenant->id)
+            ->where('user_id', $user->id)
+            ->where('user_type', $user->getMorphClass())
+            ->count();
+
+        $addresses = CustomerAddress::where('tenant_id', $tenant->id)
+            ->where('user_id', $user->id)
+            ->where('user_type', $user->getMorphClass())
+            ->with(['city', 'township'])
+            ->orderBy('is_default', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $cities = City::orderBy('name')->get(['id', 'name']);
 
         $recentOrders = $user->orders()
             ->orderByDesc('created_at')
@@ -111,6 +124,8 @@ class StorefrontCustomerController extends Controller
             'customer' => [
                 'id' => $user->id,
                 'name' => $user->name,
+                'first_name' => $user->first_name ?? ($user->name ? explode(' ', $user->name)[0] : ''),
+                'last_name' => $user->last_name ?? ($user->name ? implode(' ', array_slice(explode(' ', $user->name), 1)) : ''),
                 'email' => $user->email,
                 'phone' => $user->phone ?? '',
                 'profile_image_url' => $user->profile_image_url,
@@ -122,6 +137,8 @@ class StorefrontCustomerController extends Controller
                 'has_orders' => $user->orders()->exists(),
                 'locale' => $user->locale ?? 'en',
             ],
+            'addresses' => $addresses,
+            'cities' => $cities,
             'orderStats' => $orderStats,
             'recentOrders' => $recentOrders,
             'mustVerifyEmail' => $user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && !$user->hasVerifiedEmail(),
@@ -155,17 +172,23 @@ class StorefrontCustomerController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'profile_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'email' => ['sometimes', 'required', 'email', 'max:255'],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:50'],
+            'profile_image' => ['sometimes', 'nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'notification_preferences' => ['sometimes', 'array'],
+            'tab' => ['sometimes', 'string', 'in:profile,preferences,addresses,security'],
         ]);
 
-        $user->fill([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'] ?? $user->phone,
-        ]);
+        if (array_key_exists('name', $validated)) {
+            $user->name = $validated['name'];
+        }
+        if (array_key_exists('email', $validated)) {
+            $user->email = $validated['email'];
+        }
+        if (array_key_exists('phone', $validated)) {
+            $user->phone = $validated['phone'] ?? $user->phone;
+        }
 
         if ($request->hasFile('profile_image')) {
             $imageService = app(ImageService::class);
@@ -176,14 +199,21 @@ class StorefrontCustomerController extends Controller
             $user->profile_image = $imagePath;
         }
 
+        if (array_key_exists('notification_preferences', $validated)) {
+            $user->notification_preferences = $validated['notification_preferences'];
+        }
+
         if ($user->isDirty('email')) {
             $user->email_verified_at = null;
         }
 
         $user->save();
 
-        return Redirect::route('storefront.customer.account', ['store_slug' => $tenant->slug, 'tab' => 'profile'])
-            ->with('status', 'profile-updated');
+        $tab = $validated['tab'] ?? ($request->has('notification_preferences') && !$request->has('name') ? 'preferences' : 'profile');
+        $status = $request->has('notification_preferences') && !$request->has('name') ? 'preferences-updated' : 'profile-updated';
+
+        return Redirect::route('storefront.customer.account', ['store_slug' => $tenant->slug, 'tab' => $tab])
+            ->with('status', $status);
     }
 
     public function updatePassword(Request $request, $storeSlug = null)
@@ -236,14 +266,18 @@ class StorefrontCustomerController extends Controller
                     'status' => 'deleted',
                 ]);
 
-                $user->addresses()->update([
-                    'first_name' => 'Deleted',
-                    'last_name' => 'User',
-                    'phone' => null,
-                    'address_line' => 'Anonymized',
-                ]);
+                CustomerAddress::where('user_id', $user->id)
+                    ->where('user_type', $user->getMorphClass())
+                    ->update([
+                        'first_name' => 'Deleted',
+                        'last_name' => 'User',
+                        'phone' => null,
+                        'address_line' => 'Anonymized',
+                    ]);
             } else {
-                $user->addresses()->delete();
+                CustomerAddress::where('user_id', $user->id)
+                    ->where('user_type', $user->getMorphClass())
+                    ->delete();
                 if ($user->profile_image) {
                     app(ImageService::class)->delete($user->profile_image);
                 }
@@ -478,8 +512,9 @@ class StorefrontCustomerController extends Controller
         $tenant = $this->ensureTenantAccess($request);
         $user = $request->user();
 
-        $addresses = $user->addresses()
-            ->where('tenant_id', $tenant->id)
+        $addresses = CustomerAddress::where('tenant_id', $tenant->id)
+            ->where('user_id', $user->id)
+            ->where('user_type', $user->getMorphClass())
             ->with(['city', 'township'])
             ->orderBy('is_default', 'desc')
             ->orderBy('created_at', 'desc')
@@ -528,10 +563,22 @@ class StorefrontCustomerController extends Controller
         $validated['postal_code'] = $township->postal_code ?? ($validated['postal_code'] ?? null);
 
         if (!empty($validated['is_default'])) {
-            $user->addresses()->where('tenant_id', $tenant->id)->update(['is_default' => false]);
+            CustomerAddress::where('tenant_id', $tenant->id)
+                ->where('user_id', $user->id)
+                ->where('user_type', $user->getMorphClass())
+                ->update(['is_default' => false]);
         }
 
-        $user->addresses()->create($validated);
+        CustomerAddress::create(array_merge($validated, [
+            'tenant_id' => $tenant->id,
+            'user_id' => $user->id,
+            'user_type' => $user->getMorphClass(),
+        ]));
+
+        if ($request->input('redirect_to') === 'account') {
+            return redirect()->route('storefront.customer.account', ['store_slug' => $tenant->slug, 'tab' => 'addresses'])
+                ->with('status', 'address-created');
+        }
 
         return redirect()->route('storefront.customer.addresses', ['store_slug' => $tenant->slug])
             ->with('success', 'Address added successfully.');
@@ -569,10 +616,19 @@ class StorefrontCustomerController extends Controller
         $validated['postal_code'] = $township->postal_code ?? ($validated['postal_code'] ?? null);
 
         if (!empty($validated['is_default'])) {
-            $user->addresses()->where('tenant_id', $tenant->id)->where('id', '!=', $address->id)->update(['is_default' => false]);
+            CustomerAddress::where('tenant_id', $tenant->id)
+                ->where('user_id', $user->id)
+                ->where('user_type', $user->getMorphClass())
+                ->where('id', '!=', $address->id)
+                ->update(['is_default' => false]);
         }
 
         $address->update($validated);
+
+        if ($request->input('redirect_to') === 'account') {
+            return redirect()->route('storefront.customer.account', ['store_slug' => $tenant->slug, 'tab' => 'addresses'])
+                ->with('status', 'address-updated');
+        }
 
         return redirect()->route('storefront.customer.addresses', ['store_slug' => $tenant->slug])
             ->with('success', 'Address updated successfully.');
@@ -589,6 +645,11 @@ class StorefrontCustomerController extends Controller
 
         $address->delete();
 
+        if ($request->input('redirect_to') === 'account') {
+            return redirect()->route('storefront.customer.account', ['store_slug' => $tenant->slug, 'tab' => 'addresses'])
+                ->with('status', 'address-deleted');
+        }
+
         return redirect()->route('storefront.customer.addresses', ['store_slug' => $tenant->slug])
             ->with('success', 'Address deleted successfully.');
     }
@@ -602,8 +663,16 @@ class StorefrontCustomerController extends Controller
             abort(404);
         }
 
-        $user->addresses()->where('tenant_id', $tenant->id)->update(['is_default' => false]);
+        CustomerAddress::where('tenant_id', $tenant->id)
+            ->where('user_id', $user->id)
+            ->where('user_type', $user->getMorphClass())
+            ->update(['is_default' => false]);
         $address->update(['is_default' => true]);
+
+        if ($request->input('redirect_to') === 'account') {
+            return redirect()->route('storefront.customer.account', ['store_slug' => $tenant->slug, 'tab' => 'addresses'])
+                ->with('status', 'default-set');
+        }
 
         return redirect()->route('storefront.customer.addresses', ['store_slug' => $tenant->slug])
             ->with('success', 'Default address updated.');

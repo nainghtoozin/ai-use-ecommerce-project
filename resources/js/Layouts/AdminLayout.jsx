@@ -3,6 +3,7 @@ import AdminSidebar from '@/Components/AdminSidebar';
 import AdminHeader from '@/Components/AdminHeader';
 import AdminFooter from '@/Components/AdminFooter';
 import SubscriptionNotice from '@/Components/Billing/SubscriptionNotice';
+import SubscriptionStatusStrip from '@/Components/Billing/SubscriptionStatusStrip';
 
 export default function AdminLayout({ children, header = null }) {
     return (
@@ -24,6 +25,7 @@ export default function AdminLayout({ children, header = null }) {
                 <AdminSidebar />
                 <div className="flex-1 flex flex-col min-w-0">
                     <AdminHeader />
+                    <SubscriptionStatusStrip />
                     <SubscriptionNotice />
                     {header && (
                         <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800">

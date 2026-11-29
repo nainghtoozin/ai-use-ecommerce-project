@@ -111,9 +111,17 @@ export default function AdminSidebar() {
     const isVis = (key) => vis[key] === true;
 
     const [sidebarOpen, setSidebarOpen] = useState(false);
-    const [collapsed, setCollapsed] = useState(() => {
+    const [collapsedState, setCollapsedState] = useState(() => {
         try { return localStorage.getItem('adminSidebarCollapsed') === 'true'; } catch { return false; }
     });
+    const [isMobileViewport, setIsMobileViewport] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 1024 : false));
+    useEffect(() => {
+        const onResize = () => setIsMobileViewport(window.innerWidth < 1024);
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+    }, []);
+    const collapsed = isMobileViewport ? false : collapsedState;
+    const setCollapsed = (value) => setCollapsedState((prev) => (typeof value === 'function' ? value(prev) : value));
     const [openGroup, setOpenGroup] = useState(() => {
         try { return localStorage.getItem('adminSidebarOpenGroup') || null; } catch { return null; }
     });
@@ -334,8 +342,9 @@ export default function AdminSidebar() {
     const merchant = !isSuperAdmin;
 
     useEffect(() => {
-        try { localStorage.setItem('adminSidebarCollapsed', String(collapsed)); } catch {}
-    }, [collapsed]);
+        if (isMobileViewport) return;
+        try { localStorage.setItem('adminSidebarCollapsed', String(collapsedState)); } catch {}
+    }, [collapsedState, isMobileViewport]);
 
     useEffect(() => {
         try {
@@ -397,6 +406,21 @@ export default function AdminSidebar() {
         return () => window.removeEventListener('admin-sidebar-toggle', handler);
     }, []);
 
+    useEffect(() => {
+        if (!isMobileViewport) return;
+        if (sidebarOpen) {
+            const prev = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            const onKey = (e) => { if (e.key === 'Escape') setSidebarOpen(false); };
+            window.addEventListener('keydown', onKey);
+            return () => {
+                document.body.style.overflow = prev;
+                window.removeEventListener('keydown', onKey);
+            };
+        }
+        document.body.style.overflow = '';
+    }, [sidebarOpen, isMobileViewport]);
+
     return (
         <>
             <style>{`
@@ -417,11 +441,11 @@ export default function AdminSidebar() {
 
             {/* Mobile overlay */}
             {sidebarOpen && (
-                <div className="lg:hidden fixed inset-0 bg-black/60 z-40 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
+                <div className="lg:hidden fixed inset-0 bg-black/40 z-[90] backdrop-blur-[2px] transition-opacity" onClick={() => setSidebarOpen(false)} />
             )}
 
             <aside
-                className={`fixed lg:sticky lg:top-0 top-14 left-0 z-40 h-[calc(100vh-3.5rem)] lg:h-screen flex flex-col transition-all duration-300 ease-in-out ${merchant ? 'bg-[#F8FAFC] text-slate-800 border-r border-slate-200' : 'bg-slate-900 text-white'} ${collapsed ? 'w-[72px]' : 'w-[260px]'} ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
+                className={`fixed lg:sticky top-0 left-0 z-[100] h-screen flex flex-col transition-all duration-300 ease-in-out ${merchant ? 'bg-[#F8FAFC] text-slate-800 border-r border-slate-200' : 'bg-slate-900 text-white'} ${isMobileViewport ? 'w-[85vw] max-w-[320px]' : (collapsed ? 'w-[72px]' : 'w-[260px]')} ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
             >
                 {/* Header */}
                 <div className={`h-14 flex items-center ${collapsed ? 'justify-center px-2' : 'px-4'} flex-shrink-0 ${merchant ? 'border-b border-slate-200' : 'border-b border-white/[0.06]'} hidden lg:flex`}>
@@ -451,6 +475,27 @@ export default function AdminSidebar() {
                         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                     >
                         {collapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronLeft className="w-3 h-3" />}
+                    </button>
+                </div>
+
+                {/* Mobile drawer header */}
+                <div className={`lg:hidden h-14 flex items-center justify-between px-4 flex-shrink-0 ${merchant ? 'border-b border-slate-200' : 'border-b border-white/[0.06]'}`}>
+                    <div className="flex items-center gap-3 min-w-0">
+                        {logoUrl ? (
+                            <img src={logoUrl} alt={brandName} className="h-7 w-auto flex-shrink-0" />
+                        ) : (
+                            <div className="w-7 h-7 rounded-md flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'var(--theme-color, #3B82F6)' }}>
+                                <Store className="w-4 h-4 text-white" />
+                            </div>
+                        )}
+                        <span className={`font-semibold truncate ${merchant ? 'text-[15px] text-slate-900' : 'text-sm text-white'}`}>{brandName}</span>
+                    </div>
+                    <button
+                        onClick={() => setSidebarOpen(false)}
+                        className={`w-9 h-9 flex items-center justify-center rounded-lg ${merchant ? 'text-slate-500 hover:bg-slate-100' : 'text-gray-400 hover:bg-white/[0.08]'}`}
+                        aria-label="Close menu"
+                    >
+                        <X className="w-5 h-5" />
                     </button>
                 </div>
 

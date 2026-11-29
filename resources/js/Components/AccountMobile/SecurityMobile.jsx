@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useForm } from '@inertiajs/react';
-import { Lock, Eye, EyeOff, Shield, Loader2, CheckCircle, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Lock, Eye, EyeOff, Shield, Loader2, CheckCircle, AlertCircle, ArrowLeft, Trash2 } from 'lucide-react';
 
 export default function SecurityMobile({ tenant, customer, status, onBack }) {
     const storeSlug = tenant.slug;
     const [showCurrent, setShowCurrent] = useState(false);
     const [showNew, setShowNew] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
 
     const form = useForm({
         current_password: '',
@@ -23,7 +24,7 @@ export default function SecurityMobile({ tenant, customer, status, onBack }) {
 
     return (
         <div className="px-4 pt-4 pb-24 space-y-4">
-            <div className="flex items-center gap-3 mb-2">
+            <div className="flex items-center gap-3">
                 <button onClick={onBack} className="p-2 -ml-2 text-gray-600 dark:text-gray-400" aria-label="Back">
                     <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -37,7 +38,7 @@ export default function SecurityMobile({ tenant, customer, status, onBack }) {
                 </div>
             )}
 
-            <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-4">
+            <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-5">
                 <div className="flex items-center gap-2 mb-4">
                     <Shield className="w-4 h-4 text-blue-600" />
                     <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Change Password</h2>
@@ -52,10 +53,11 @@ export default function SecurityMobile({ tenant, customer, status, onBack }) {
                                 type={showCurrent ? 'text' : 'password'}
                                 value={form.data.current_password}
                                 onChange={(e) => form.setData('current_password', e.target.value)}
-                                className="w-full pl-10 pr-10 py-2.5 border border-gray-300 dark:border-gray-700 rounded-xl text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className="w-full pl-10 pr-10 py-3 border border-gray-300 dark:border-gray-700 rounded-xl text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                autoComplete="current-password"
                                 required
                             />
-                            <button type="button" onClick={() => setShowCurrent(!showCurrent)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                            <button type="button" onClick={() => setShowCurrent(!showCurrent)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                                 {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                             </button>
                         </div>
@@ -70,10 +72,11 @@ export default function SecurityMobile({ tenant, customer, status, onBack }) {
                                 type={showNew ? 'text' : 'password'}
                                 value={form.data.password}
                                 onChange={(e) => form.setData('password', e.target.value)}
-                                className="w-full pl-10 pr-10 py-2.5 border border-gray-300 dark:border-gray-700 rounded-xl text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className="w-full pl-10 pr-10 py-3 border border-gray-300 dark:border-gray-700 rounded-xl text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                autoComplete="new-password"
                                 required
                             />
-                            <button type="button" onClick={() => setShowNew(!showNew)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                            <button type="button" onClick={() => setShowNew(!showNew)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                                 {showNew ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                             </button>
                         </div>
@@ -89,10 +92,11 @@ export default function SecurityMobile({ tenant, customer, status, onBack }) {
                                 type={showConfirm ? 'text' : 'password'}
                                 value={form.data.password_confirmation}
                                 onChange={(e) => form.setData('password_confirmation', e.target.value)}
-                                className="w-full pl-10 pr-10 py-2.5 border border-gray-300 dark:border-gray-700 rounded-xl text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                className="w-full pl-10 pr-10 py-3 border border-gray-300 dark:border-gray-700 rounded-xl text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                autoComplete="new-password"
                                 required
                             />
-                            <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                            <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                                 {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                             </button>
                         </div>

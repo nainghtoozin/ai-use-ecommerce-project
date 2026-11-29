@@ -22,9 +22,9 @@ export default function PreferencesMobile({ tenant, customer, onBack }) {
     const [savingNotif, setSavingNotif] = useState(false);
 
     const themeOptions = [
-        { value: 'light', label: 'Light', icon: Sun },
-        { value: 'dark', label: 'Dark', icon: Moon },
-        { value: 'system', label: 'System', icon: Monitor },
+        { value: 'light', label: 'Light', icon: Sun, desc: 'Light mode' },
+        { value: 'dark', label: 'Dark', icon: Moon, desc: 'Dark mode' },
+        { value: 'system', label: 'System', icon: Monitor, desc: 'Follow OS' },
     ];
 
     function handleLanguageChange(localeCode) {
@@ -39,7 +39,7 @@ export default function PreferencesMobile({ tenant, customer, onBack }) {
         const updated = { ...notifPrefs, [key]: value };
         setNotifPrefs(updated);
         setSavingNotif(true);
-        router.patch(route('storefront.customer.profile.update', { store_slug: tenant.slug }), { notification_preferences: updated }, {
+        router.patch(route('storefront.customer.profile.update', { store_slug: tenant.slug }), { notification_preferences: updated, tab: 'preferences' }, {
             preserveState: true,
             onFinish: () => setSavingNotif(false),
         });
@@ -47,7 +47,7 @@ export default function PreferencesMobile({ tenant, customer, onBack }) {
 
     return (
         <div className="px-4 pt-4 pb-24 space-y-4">
-            <div className="flex items-center gap-3 mb-2">
+            <div className="flex items-center gap-3">
                 <button onClick={onBack} className="p-2 -ml-2 text-gray-600 dark:text-gray-400" aria-label="Back">
                     <ArrowLeft className="w-5 h-5" />
                 </button>
@@ -62,7 +62,7 @@ export default function PreferencesMobile({ tenant, customer, onBack }) {
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                     {availableLocales.map((loc) => (
-                        <button key={loc.code} onClick={() => handleLanguageChange(loc.code)} disabled={languageChanging} className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-medium transition-all ${locale === loc.code ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'}`}>
+                        <button key={loc.code} onClick={() => handleLanguageChange(loc.code)} disabled={languageChanging} className={`flex items-center justify-center gap-2 px-3 py-3 rounded-xl border text-sm font-medium transition-all ${locale === loc.code ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 shadow-sm' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'}`}>
                             {loc.flag && <span className="text-base">{loc.flag}</span>}
                             <span>{loc.name}</span>
                             {locale === loc.code && <CheckCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />}
@@ -84,6 +84,7 @@ export default function PreferencesMobile({ tenant, customer, onBack }) {
                             <button key={opt.value} onClick={() => switchTheme(opt.value)} className={`flex flex-col items-center gap-1.5 px-2 py-3 rounded-xl border text-xs font-medium transition-all ${theme === opt.value ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'}`}>
                                 <Icon className="w-5 h-5" />
                                 <span>{opt.label}</span>
+                                <span className="text-[10px] text-gray-400 dark:text-gray-500">{opt.desc}</span>
                             </button>
                         );
                     })}

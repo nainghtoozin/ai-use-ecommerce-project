@@ -357,7 +357,7 @@ export default function AdminDashboard({
 
                 {/* Stats Cards */}
                 {visibleStatCards.length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-3 sm:gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-3 sm:gap-4">
                         {visibleStatCards.map((stat, idx) => {
                             const colors = colorMap[stat.color];
                             return (
@@ -429,6 +429,51 @@ export default function AdminDashboard({
                     </div>
                 )}
 
+                {/* Mobile recent orders cards */}
+                {canViewOrders && (
+                    <div className="md:hidden bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+                        <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
+                            <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">{t('dashboard.recent_orders')}</h2>
+                            <Link href={adminUrl('/admin/orders')} className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+                                {t('dashboard.view_all')}
+                            </Link>
+                        </div>
+                        {!orders?.length ? (
+                            <div className="text-center py-8">
+                                <i className="bi bi-bag text-3xl text-gray-300"></i>
+                                <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{t('dashboard.no_orders_yet')}</p>
+                            </div>
+                        ) : (
+                            <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                                {orders.slice(0, 8).map((order) => (
+                                    <div
+                                        key={order.id}
+                                        className="p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50"
+                                        onClick={() => router.visit(adminUrl(`/admin/orders/${order.id}`))}
+                                    >
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{order.invoice_number || `#${order.id}`}</span>
+                                            <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">{formatMoney(order.total_amount)}</span>
+                                        </div>
+                                        <div className="mt-1 text-xs text-gray-600 dark:text-gray-400 truncate">
+                                            {order.user?.name || order.customer_name || (order.first_name ? `${order.first_name} ${order.last_name}` : 'N/A')}
+                                        </div>
+                                        <div className="mt-2 flex items-center justify-between gap-2 flex-wrap">
+                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${order.payment_status === 'paid' ? 'bg-emerald-100 text-emerald-700' : order.payment_status === 'failed' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+                                                {order.payment_status || 'pending'}
+                                            </span>
+                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[order.order_status] || 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'}`}>
+                                                {order.order_status}
+                                            </span>
+                                            <span className="text-xs text-gray-500 dark:text-gray-400">{timeAgo(order.created_at)}</span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
+
                 {/* Recent Orders + Stock Alerts */}
                 {canViewOrders && canViewProducts ? (
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6">
@@ -446,7 +491,7 @@ export default function AdminDashboard({
                                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{t('dashboard.no_orders_yet')}</p>
                                 </div>
                             ) : (
-                                <div className="overflow-x-auto">
+                                <div className="hidden md:block overflow-x-auto">
                                     <table className="w-full">
                                         <thead>
                                             <tr className="text-left text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
@@ -595,7 +640,7 @@ export default function AdminDashboard({
                                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{t('dashboard.no_orders_yet')}</p>
                             </div>
                         ) : (
-                            <div className="overflow-x-auto">
+                            <div className="hidden md:block overflow-x-auto">
                                 <table className="w-full">
                                     <thead>
                                         <tr className="text-left text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
@@ -646,6 +691,30 @@ export default function AdminDashboard({
                         )}
                     </div>
                 ) : null}
+                {/* Quick actions (mobile) */}
+                <div className="md:hidden bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4">
+                    <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Quick Actions</h2>
+                    <div className="grid grid-cols-3 gap-3">
+                        {can('products.create') && (
+                            <Link href={adminUrl('/admin/products/create')} className="flex flex-col items-center gap-1.5 p-3 rounded-lg bg-blue-50 text-blue-700 text-xs font-medium">
+                                <i className="bi bi-plus-circle text-lg"></i>
+                                Add Product
+                            </Link>
+                        )}
+                        {can('orders.view') && (
+                            <Link href={adminUrl('/admin/orders')} className="flex flex-col items-center gap-1.5 p-3 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium">
+                                <i className="bi bi-bag text-lg"></i>
+                                View Orders
+                            </Link>
+                        )}
+                        {can('inventory.view') && (
+                            <Link href={adminUrl('/admin/inventory/dashboard')} className="flex flex-col items-center gap-1.5 p-3 rounded-lg bg-amber-50 text-amber-700 text-xs font-medium">
+                                <i className="bi bi-archive text-lg"></i>
+                                Inventory
+                            </Link>
+                        )}
+                    </div>
+                </div>
             </div>
         </AdminLayout>
     );

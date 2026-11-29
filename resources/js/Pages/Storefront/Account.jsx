@@ -626,12 +626,12 @@ function SecuritySection({ tenant, customer, status }) {
     );
 }
 
-export default function Account({ tenant, customer, orderStats, recentOrders, mustVerifyEmail, status, defaultTab }) {
+export default function Account({ tenant, customer, orderStats, recentOrders, mustVerifyEmail, status, defaultTab, addresses, cities }) {
     const { auth, storefront } = usePage().props;
     const storeSlug = tenant.slug;
     const [activeTab, setActiveTab] = useState(defaultTab || 'dashboard');
 
-    const [mobileView, setMobileView] = useState('home');
+    const [mobileView, setMobileView] = useState(defaultTab && defaultTab !== 'dashboard' ? defaultTab : 'home');
 
     const mobileMenuItems = [
         { key: 'profile', label: 'Personal Profile', desc: 'Manage your personal information', icon: User, color: 'text-blue-600' },
@@ -792,7 +792,7 @@ export default function Account({ tenant, customer, orderStats, recentOrders, mu
                     <div className="px-4 pt-4 pb-24">
                         <div className="space-y-4">
                             {mobileView === 'profile' && <ProfileMobile tenant={tenant} customer={customer} mustVerifyEmail={mustVerifyEmail} status={status} onBack={() => setMobileView('home')} />}
-                            {mobileView === 'addresses' && <AddressesMobile tenant={tenant} customer={customer} onBack={() => setMobileView('home')} />}
+                            {mobileView === 'addresses' && <AddressesMobile tenant={tenant} customer={customer} addresses={addresses} cities={cities} onBack={() => setMobileView('home')} />}
                             {mobileView === 'preferences' && <PreferencesMobile tenant={tenant} customer={customer} onBack={() => setMobileView('home')} />}
                             {mobileView === 'security' && <SecurityMobile tenant={tenant} customer={customer} status={status} onBack={() => setMobileView('home')} />}
                         </div>

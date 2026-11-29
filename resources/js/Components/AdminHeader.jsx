@@ -3,7 +3,7 @@ import NotificationBell from '@/Components/NotificationBell';
 import LanguageSwitcher from '@/Components/LanguageSwitcher';
 import { adminUrl } from '@/Utils/adminUrl';
 import { useTranslation } from '@/Utils/useTranslation';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Eye, Store } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 export default function AdminHeader() {
@@ -121,27 +121,29 @@ export default function AdminHeader() {
                     {storeSlug && storefrontEligible ? (
                         <Link
                             href={`/store/${storeSlug}`}
-                            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+                            className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
                             title="Open the customer storefront"
+                            aria-label="View Store"
                         >
-                            <i className="bi bi-eye"></i>
-                            View Store
+                            <Eye className="w-4 h-4" />
+                            <span className="hidden sm:inline">View Store</span>
                         </Link>
                     ) : storeSlug ? (
                         <button
                             type="button"
                             disabled
                             title="Your store is waiting for activation. Customers will be able to visit it after your subscription and store access are activated."
-                            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed"
+                            className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 text-sm font-medium text-gray-400 bg-gray-100 rounded-lg cursor-not-allowed"
+                            aria-label="View Store"
                         >
-                            <i className="bi bi-eye"></i>
-                            View Store
+                            <Eye className="w-4 h-4" />
+                            <span className="hidden sm:inline">View Store</span>
                         </button>
                     ) : null}
                     {showSubscriptionStatus && (
                         <Link
                             href={adminUrl('/admin/billing')}
-                            className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${subscriptionStatusClasses[subscriptionState]}`}
+                            className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${subscriptionStatusClasses[subscriptionState]}`}
                             title={subscriptionState === 'expiring' ? t('dashboard.subscription_expiring_soon') : t('dashboard.subscription')}
                         >
                             <span className="hidden lg:inline">{t('dashboard.subscription')}:</span>

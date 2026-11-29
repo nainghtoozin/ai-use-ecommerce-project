@@ -1,4 +1,7 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import ProfileMobile from '@/Components/AdminAccountMobile/ProfileMobile';
+import StoreMobile from '@/Components/AdminAccountMobile/StoreMobile';
+import SecurityMobile from '@/Components/AdminAccountMobile/SecurityMobile';
 import { Head, useForm, usePage, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { adminUrl } from '@/Utils/adminUrl';
@@ -26,7 +29,7 @@ const tabs = [
     { key: 'danger', label: 'Danger Zone', icon: Trash2 },
 ];
 
-function PasswordStrength({ password }) {
+export function PasswordStrength({ password }) {
     if (!password) return null;
     let strength = 0;
     if (password.length >= 8) strength++;
@@ -53,7 +56,7 @@ function PasswordStrength({ password }) {
     );
 }
 
-function getPasswordChecks(password) {
+export function getPasswordChecks(password) {
     return [
         { label: 'At least 8 characters', met: password.length >= 8 },
         { label: 'Contains uppercase letter', met: /[A-Z]/.test(password) },
@@ -62,11 +65,11 @@ function getPasswordChecks(password) {
     ];
 }
 
-function passwordMeetsPolicy(password) {
+export function passwordMeetsPolicy(password) {
     return getPasswordChecks(password).every((check) => check.met);
 }
 
-function PasswordRequirements({ password }) {
+export function PasswordRequirements({ password }) {
     if (!password) return null;
 
     return (
@@ -627,6 +630,12 @@ export default function AdminProfile({ mustVerifyEmail, status, currentRole, cur
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [languageChanging, setLanguageChanging] = useState(false);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [isMobileViewport, setIsMobileViewport] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
+    useEffect(() => {
+        const onResize = () => setIsMobileViewport(window.innerWidth < 768);
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+    }, []);
 
     const profileForm = useForm({
         name: auth.user.name || '',
@@ -700,6 +709,13 @@ export default function AdminProfile({ mustVerifyEmail, status, currentRole, cur
                     <div>
                         <h1 className="text-xl font-bold text-gray-900 dark:text-white">Account Settings</h1>
                         <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Manage your profile, security, and preferences</p>
+                        {!auth?.user?.is_superadmin && auth?.user?.is_owner && auth?.user?.subscription && (
+                            <span className="md:hidden mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-medium bg-blue-50 text-blue-700 border-blue-200">
+                                {auth.user.subscription.plan_name || 'Subscription'}
+                                <span className="opacity-70">·</span>
+                                {Number(auth.user.subscription.days_until_expiry)} days left
+                            </span>
+                        )}
                     </div>
                 </div>
 
@@ -739,7 +755,17 @@ export default function AdminProfile({ mustVerifyEmail, status, currentRole, cur
                 </div>
 
                 {/* Tab Content */}
-                {activeTab === 'profile' && (
+                {activeTab === 'profile' && (isMobileViewport ? (
+                    <ProfileMobile
+                        auth={auth}
+                        profileForm={profileForm}
+                        submitProfile={submitProfile}
+                        fileInputRef={fileInputRef}
+                        avatarPreview={avatarPreview}
+                        handleAvatarChange={handleAvatarChange}
+                        mustVerifyEmail={mustVerifyEmail}
+                    />
+                ) : (
                     <ProfileTab
                         auth={auth}
                         profileForm={profileForm}
@@ -749,13 +775,26 @@ export default function AdminProfile({ mustVerifyEmail, status, currentRole, cur
                         handleAvatarChange={handleAvatarChange}
                         mustVerifyEmail={mustVerifyEmail}
                     />
-                )}
+                ))}
 
-                {activeTab === 'store' && (
+                {activeTab === 'store' && (isMobileViewport ? (
+                    <StoreMobile tenant={tenant} currentRole={currentRole} auth={auth} lastLoginAt={lastLoginAt} />
+                ) : (
                     <StoreTab tenant={tenant} currentRole={currentRole} auth={auth} lastLoginAt={lastLoginAt} />
-                )}
+                ))}
 
-                {activeTab === 'security' && (
+                {activeTab === 'security' && (isMobileViewport ? (
+                    <SecurityMobile
+                        passwordForm={passwordForm}
+                        submitPassword={submitPassword}
+                        showCurrentPassword={showCurrentPassword}
+                        setShowCurrentPassword={setShowCurrentPassword}
+                        showNewPassword={showNewPassword}
+                        setShowNewPassword={setShowNewPassword}
+                        showConfirmPassword={showConfirmPassword}
+                        setShowConfirmPassword={setShowConfirmPassword}
+                    />
+                ) : (
                     <SecurityTab
                         passwordForm={passwordForm}
                         submitPassword={submitPassword}
@@ -766,7 +805,7 @@ export default function AdminProfile({ mustVerifyEmail, status, currentRole, cur
                         showConfirmPassword={showConfirmPassword}
                         setShowConfirmPassword={setShowConfirmPassword}
                     />
-                )}
+                ))}
 
                 {activeTab === 'preferences' && (
                     <PreferencesTab
