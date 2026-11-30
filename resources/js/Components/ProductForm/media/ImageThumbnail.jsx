@@ -11,6 +11,7 @@ export default function ImageThumbnail({
     onSetFeatured,
     canSetFeatured = false,
     uploading = false,
+    mobile = false,
 }) {
     const [previewUrl, setPreviewUrl] = useState(null);
     const [isHovered, setIsHovered] = useState(false);
@@ -57,6 +58,21 @@ export default function ImageThumbnail({
                 <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
                     <Loader2 className="w-6 h-6 text-white animate-spin" />
                 </div>
+            )}
+
+            {/* Mobile persistent remove button */}
+            {mobile && !uploading && (
+                <button
+                    type="button"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        onRemove(index);
+                    }}
+                    className="absolute top-1.5 right-1.5 w-7 h-7 flex items-center justify-center rounded-full bg-white/90 text-gray-700 shadow"
+                    title="Remove image"
+                >
+                    <X className="w-3.5 h-3.5" />
+                </button>
             )}
 
             {/* Hover overlay */}

@@ -1,3 +1,4 @@
+import FormError from '../FormError';
 import { useEffect, useRef, useState } from 'react';
 import FormInput from '../FormInput';
 import RichTextEditor from '@/Components/editor/RichTextEditor';
@@ -191,14 +192,14 @@ export default function BasicInfoSection({ data, setData, errors, photo1File, se
                             name="category_id"
                             value={data.category_id}
                             onChange={(e) => setData('category_id', e.target.value)}
-                            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900"
+                            className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 ${errors.category_id ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 dark:border-gray-700'}`}
                         >
                             <option value="">Select category</option>
                             {categories.map((cat) => (
                                 <option key={cat.id} value={cat.id}>{cat.name}</option>
                             ))}
                         </select>
-                        {errors.category_id && <p className="mt-1 text-xs text-red-600">{errors.category_id}</p>}
+                        {errors.category_id && <FormError>{errors.category_id}</FormError>}
                     </div>
 
                     <div>
@@ -207,14 +208,14 @@ export default function BasicInfoSection({ data, setData, errors, photo1File, se
                             name="brand_id"
                             value={data.brand_id}
                             onChange={(e) => setData('brand_id', e.target.value)}
-                            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900"
+                            className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 ${errors.brand_id ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 dark:border-gray-700'}`}
                         >
                             <option value="">No brand</option>
                             {brands.map((brand) => (
                                 <option key={brand.id} value={brand.id}>{brand.name}</option>
                             ))}
                         </select>
-                        {errors.brand_id && <p className="mt-1 text-xs text-red-600">{errors.brand_id}</p>}
+                        {errors.brand_id && <FormError>{errors.brand_id}</FormError>}
                     </div>
 
                     <div>
@@ -223,7 +224,7 @@ export default function BasicInfoSection({ data, setData, errors, photo1File, se
                             name="unit_id"
                             value={data.unit_id}
                             onChange={(e) => setData('unit_id', e.target.value)}
-                            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900"
+                            className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 ${errors.unit_id ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 dark:border-gray-700'}`}
                         >
                             <option value="">No unit</option>
                             {units.map((unit) => (
@@ -232,7 +233,7 @@ export default function BasicInfoSection({ data, setData, errors, photo1File, se
                                 </option>
                             ))}
                         </select>
-                        {errors.unit_id && <p className="mt-1 text-xs text-red-600">{errors.unit_id}</p>}
+                        {errors.unit_id && <FormError>{errors.unit_id}</FormError>}
                     </div>
                 </div>
 
@@ -247,8 +248,9 @@ export default function BasicInfoSection({ data, setData, errors, photo1File, se
                         onChange={(v) => setData('short_description', v)}
                         placeholder="Brief summary for listings and search results..."
                         minHeight="100px"
+                        error={!!errors.short_description}
                     />
-                    {errors.short_description && <p className="mt-1 text-xs text-red-600">{errors.short_description}</p>}
+                    {errors.short_description && <FormError>{errors.short_description}</FormError>}
                 </div>
 
                 {/* Combo: inline Description */}
@@ -267,8 +269,9 @@ export default function BasicInfoSection({ data, setData, errors, photo1File, se
                                 onChange={(v) => setData('description', v)}
                                 placeholder="Detailed description of the bundle..."
                                 minHeight="120px"
+                                error={!!errors.description}
                             />
-                            {errors.description && <p className="mt-1 text-xs text-red-600">{errors.description}</p>}
+                            {errors.description && <FormError>{errors.description}</FormError>}
                         </div>
                     </>
                 )}
@@ -398,7 +401,7 @@ export default function BasicInfoSection({ data, setData, errors, photo1File, se
                             </label>
                         ))}
                     </div>
-                    {errors.status && <p className="mt-1 text-xs text-red-600">{errors.status}</p>}
+                    {errors.status && <FormError>{errors.status}</FormError>}
                 </div>
 
                 {/* Featured */}
@@ -425,8 +428,8 @@ export default function BasicInfoSection({ data, setData, errors, photo1File, se
                             />
                         </div>
                     </div>
-                    {errors.featured && <p className="mt-1 text-xs text-red-600">{errors.featured}</p>}
-                    {errors.sort_order && <p className="mt-1 text-xs text-red-600">{errors.sort_order}</p>}
+                    {errors.featured && <FormError>{errors.featured}</FormError>}
+                    {errors.sort_order && <FormError>{errors.sort_order}</FormError>}
                 </div>
             </div>
         </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { X, Package, Layers, AlertTriangle, CheckCircle, AlertCircle } from 'lucide-react';
 
-export default function ComboItemCard({ item, onRemove, onQuantityChange, index, isBottleneck = false, maxCombos = 0 }) {
+export default function ComboItemCard({ item, onRemove, onQuantityChange, index, isBottleneck = false, maxCombos = 0, mobile = false }) {
     const isVariant = !!item.variant_id;
     const [showConfirm, setShowConfirm] = useState(false);
 
@@ -49,8 +49,83 @@ export default function ComboItemCard({ item, onRemove, onQuantityChange, index,
         onRemove(item.id);
     };
 
+    if (mobile) {
+        return (
+            <div className={`relative rounded-2xl border bg-white dark:bg-gray-900 p-3 ${isBottleneck ? 'border-orange-400 bg-orange-50/40' : 'border-gray-200 dark:border-gray-800'}`}>
+                <div className="flex items-start gap-3">
+                    <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-800">
+                        {item.photo1_url ? (
+                            <img src={item.photo1_url} alt={item.product_name} className="h-full w-full object-cover" />
+                        ) : (
+                            <div className="flex h-full w-full items-center justify-center">
+                                <Package className="h-5 w-5 text-gray-300" />
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                                <p className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{item.product_name}</p>
+                                {isVariant && (
+                                    <span className="mt-0.5 inline-flex items-center gap-1 rounded bg-purple-50 px-1.5 py-0.5 text-[11px] font-medium text-purple-700">
+                                        <Layers className="h-3 w-3" />
+                                        {item.variant_label}
+                                    </span>
+                                )}
+                            </div>
+                            {showConfirm ? (
+                                <div className="flex items-center gap-1">
+                                    <button type="button" onClick={confirmRemove} className="rounded-lg bg-red-500 px-2 py-1 text-xs font-medium text-white hover:bg-red-600">Remove</button>
+                                    <button type="button" onClick={() => setShowConfirm(false)} className="rounded-lg bg-gray-200 px-2 py-1 text-xs font-medium text-gray-700 dark:bg-gray-700 dark:text-gray-300">Cancel</button>
+                                </div>
+                            ) : (
+                                <button type="button" onClick={handleRemove} className="flex-shrink-0 rounded-lg p-1 text-gray-400 hover:bg-red-50 hover:text-red-500">
+                                    <X className="h-4 w-4" />
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                            <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 ${statusInfo.color}`}>
+                                <StatusIcon className="h-3 w-3" />
+                                {statusInfo.label}
+                            </span>
+                            <span className="text-gray-500 dark:text-gray-400">{available} available</span>
+                            {required > 1 && <span className="text-gray-400 dark:text-gray-500">{available}/{required} = {canMake} bundles</span>}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="mt-3 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 p-3">
+                    <div className="flex items-center justify-between gap-3">
+                        <label className="text-xs font-medium text-gray-500 dark:text-gray-400">Bundle Qty</label>
+                        <div className="flex items-center gap-2">
+                            <button type="button" onClick={() => onQuantityChange(item.id, Math.max(1, (item.quantity || 1) - 1))} className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300">-</button>
+                            <input type="number" value={item.quantity} onChange={(e) => onQuantityChange(item.id, Math.max(1, parseInt(e.target.value) || 1))} className="w-14 rounded-lg border border-gray-300 dark:border-gray-700 px-2 py-1.5 text-center text-sm font-medium" min="1" />
+                            <button type="button" onClick={() => onQuantityChange(item.id, (item.quantity || 1) + 1)} className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300">+</button>
+                        </div>
+                    </div>
+
+                    <div className="mt-2 flex items-center justify-between text-sm">
+                        <span className="text-gray-500 dark:text-gray-400">Unit Price</span>
+                        <span className="font-semibold text-gray-900 dark:text-gray-100">${(item.unit_price || 0).toFixed(2)}</span>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between text-sm">
+                        <span className="text-gray-500 dark:text-gray-400">Subtotal</span>
+                        <span className="font-semibold text-gray-900 dark:text-gray-200">${((item.unit_price || 0) * (item.quantity || 1)).toFixed(2)}</span>
+                    </div>
+                </div>
+
+                {isBottleneck && maxCombos > 0 && (
+                    <div className="mt-2 inline-flex rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-bold text-orange-700">LIMITS BUNDLES</div>
+                )}
+            </div>
+        );
+    }
+
     return (
-        <div className={`flex gap-4 p-4 bg-white dark:bg-gray-900 rounded-xl border-2 transition-colors ${
+        <div className={`flex gap-3 md:gap-4 p-3 md:p-4 bg-white dark:bg-gray-900 rounded-xl border-2 transition-colors ${
             isBottleneck ? 'border-orange-400 dark:border-orange-600 bg-orange-50/30 dark:bg-orange-950/20' : 'border-gray-200 dark:border-gray-800 hover:border-gray-300'
         }`}>
             {/* Bottleneck indicator */}
@@ -61,7 +136,7 @@ export default function ComboItemCard({ item, onRemove, onQuantityChange, index,
             )}
 
             {/* Image */}
-            <div className="relative flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
+            <div className="relative flex-shrink-0 w-12 h-12 md:w-16 md:h-16 rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
                 {item.photo1_url ? (
                     <img src={item.photo1_url} alt={item.product_name} className="w-full h-full object-cover" />
                 ) : (

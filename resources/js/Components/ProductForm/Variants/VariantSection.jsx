@@ -4,7 +4,7 @@ import VariantTable from './VariantTable';
 
 const MAX_COMBINATION_THRESHOLD = 100;
 
-export default function VariantSection({ variants, setVariants }) {
+export default function VariantSection({ variants, setVariants, mobile = false }) {
     const [options, setOptions] = useState([]);
     const [showRegenerateConfirm, setShowRegenerateConfirm] = useState(false);
     const [existingVariantCount, setExistingVariantCount] = useState(0);
@@ -116,6 +116,7 @@ export default function VariantSection({ variants, setVariants }) {
                 setOptions={handleOptionsChange}
                 totalCombinations={totalCombinations}
                 maxCombinations={MAX_COMBINATION_THRESHOLD}
+                mobile={mobile}
             />
 
             {options.length > 0 && (
@@ -128,6 +129,7 @@ export default function VariantSection({ variants, setVariants }) {
                     totalCombinations={totalCombinations}
                     maxCombinations={MAX_COMBINATION_THRESHOLD}
                     hasExistingVariants={variants.length > 0}
+                    mobile={mobile}
                 />
             )}
 

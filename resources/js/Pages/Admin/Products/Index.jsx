@@ -531,8 +531,87 @@ export default function AdminProductsIndex({ products, categories, brands = [], 
                     {warning && <p className="text-[13px] text-amber-600">{warning}</p>}
                 </div>
 
+                {/* Mobile Product Cards */}
+                <div className="md:hidden space-y-3">
+                    {!products?.data?.length ? (
+                        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-8 text-center">
+                            <div className="flex flex-col items-center">
+                                <div className="w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
+                                    <Package className="w-8 h-8 text-gray-300" />
+                                </div>
+                                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                    {hasFilters ? 'No products match your filters' : 'No products yet'}
+                                </p>
+                                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                    {hasFilters ? 'Try adjusting your search or filter criteria.' : 'Get started by adding your first product.'}
+                                </p>
+                            </div>
+                        </div>
+                    ) : (
+                        products.data.map((product) => {
+                            const inventory = formatStockForProduct(product);
+                            const stockStyle = STOCK_STYLES[inventory.status] || STOCK_STYLES.in_stock;
+                            return (
+                                <div key={product.id} className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-3">
+                                    <div className="flex gap-3">
+                                        <Link href={adminUrl(`/admin/products/${product.id}`)} className="flex-shrink-0">
+                                            {product.photo1_url ? (
+                                                <img src={product.photo1_url} alt={product.name} className="w-14 h-14 rounded-lg object-cover border border-gray-200 dark:border-gray-800" />
+                                            ) : (
+                                                <div className="w-14 h-14 rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
+                                                    <ProductImagePlaceholder className="w-full h-full" compact />
+                                                </div>
+                                            )}
+                                        </Link>
+                                        <div className="flex-1 min-w-0">
+                                            <Link href={adminUrl(`/admin/products/${product.id}`)} className="text-sm font-semibold text-gray-900 dark:text-gray-100 hover:text-blue-600 block break-words">
+                                                {product.name}
+                                            </Link>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 font-mono truncate">
+                                                SKU: {product.sku_display || '—'}
+                                            </p>
+                                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                                                {product.category?.name ?? '-'}{product.brand?.name ? ` · ${product.brand.name}` : ''}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="mt-3 flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-1">
+                                            <DollarSign className="w-3.5 h-3.5 text-gray-400 dark:text-gray-500 flex-shrink-0" />
+                                            <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                                {product.type === 'variable' && product.price_range
+                                                    ? `${formatCurrency(product.price_range[0], cc)} - ${formatCurrency(product.price_range[1], cc)}`
+                                                    : formatCurrency(product.price, cc)}
+                                            </span>
+                                        </div>
+                                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${stockStyle.bg} ${stockStyle.text}`}>
+                                            <span className={`w-1.5 h-1.5 rounded-full ${stockStyle.dot}`} />
+                                            {product.type === 'combo' ? 'Bundle' : `${inventory.total} pcs`} · {stockStyle.label}
+                                        </span>
+                                    </div>
+                                    <div className="mt-3 flex items-center gap-2">
+                                        <Link href={adminUrl(`/admin/products/${product.id}`)} className="flex-1 inline-flex items-center justify-center gap-1 h-8 rounded-lg border border-gray-300 dark:border-gray-700 text-xs font-medium text-gray-700 dark:text-gray-300">
+                                            <Eye className="w-3.5 h-3.5" /> View
+                                        </Link>
+                                        {can('products.edit') && (
+                                            <Link href={adminUrl(`/admin/products/${product.id}/edit`)} className="flex-1 inline-flex items-center justify-center gap-1 h-8 rounded-lg border border-amber-300 text-xs font-medium text-amber-700">
+                                                <Pencil className="w-3.5 h-3.5" /> Edit
+                                            </Link>
+                                        )}
+                                        {can('products.delete') && (
+                                            <button onClick={() => openDeleteModal(product)} className="flex-1 inline-flex items-center justify-center gap-1 h-8 rounded-lg border border-red-300 text-xs font-medium text-red-700">
+                                                <Trash2 className="w-3.5 h-3.5" /> Delete
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })
+                    )}
+                </div>
+
                 {/* Products Table */}
-                <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+                <div className="hidden md:block bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
                             <thead className="bg-gray-50 dark:bg-gray-950/80">

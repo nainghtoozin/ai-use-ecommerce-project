@@ -22,6 +22,7 @@ export default function AttributeBuilder({
     setOptions,
     totalCombinations = 0,
     maxCombinations = 100,
+    mobile = false,
 }) {
     const [isExpanded, setIsExpanded] = useState(true);
     const [newOptionName, setNewOptionName] = useState('');
@@ -129,6 +130,106 @@ export default function AttributeBuilder({
             callback();
         }
     };
+
+    if (mobile) {
+        return (
+            <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 space-y-3">
+                <button type="button" onClick={() => setIsExpanded(!isExpanded)} className="w-full flex items-center justify-between">
+                    <div>
+                        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">Variant Options</h3>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                            {options.length} option{options.length !== 1 ? 's' : ''}
+                            {totalCombinations > 0 && ` · ${totalCombinations} combination${totalCombinations !== 1 ? 's' : ''}`}
+                        </p>
+                    </div>
+                    {isExpanded ? <ChevronUp className="w-5 h-5 text-gray-400" /> : <ChevronDown className="w-5 h-5 text-gray-400" />}
+                </button>
+
+                {isExpanded && (
+                    <div className="space-y-3">
+                        {options.length > 0 && (
+                            <div className="space-y-2">
+                                {options.map((option, index) => (
+                                    <div key={index} className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 p-3 space-y-2">
+                                        <div className="flex items-center justify-between gap-2">
+                                            {editingOptionIndex === index ? (
+                                                <div className="flex items-center gap-2 flex-1">
+                                                    <input type="text" value={editingOptionName} onChange={(e) => setEditingOptionName(e.target.value)} onKeyDown={(e) => handleKeyDown(e, () => handleSaveOptionName(index))} className="flex-1 rounded-lg border border-gray-300 dark:border-gray-700 px-2 py-1.5 text-sm" autoFocus />
+                                                    <button type="button" onClick={() => handleSaveOptionName(index)} className="text-green-600"><Check className="w-4 h-4" /></button>
+                                                    <button type="button" onClick={() => setEditingOptionIndex(null)} className="text-gray-400"><X className="w-4 h-4" /></button>
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <span className="font-semibold text-sm text-gray-900 dark:text-gray-100">{option.name}</span>
+                                                    <div className="flex items-center gap-1">
+                                                        <button type="button" onClick={() => handleStartEditOption(index)} className="p-1 text-gray-400 hover:text-gray-600"><Edit2 className="w-4 h-4" /></button>
+                                                        <button type="button" onClick={() => handleRemoveOption(index)} className="p-1 text-gray-400 hover:text-red-500"><Trash2 className="w-4 h-4" /></button>
+                                                    </div>
+                                                </>
+                                            )}
+                                        </div>
+
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {option.values.map((value, vIndex) => (
+                                                <span key={vIndex} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-xs font-medium text-gray-700 dark:text-gray-300">
+                                                    {editingValueIndex === vIndex && editingOptionIndex === index ? (
+                                                        <>
+                                                            <input type="text" value={editingValue} onChange={(e) => setEditingValue(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleSaveEditValue)} className="w-20 rounded border border-gray-300 dark:border-gray-700 px-1.5 py-0.5 text-xs" autoFocus />
+                                                            <button type="button" onClick={handleSaveEditValue} className="text-green-600"><Check className="w-3 h-3" /></button>
+                                                            <button type="button" onClick={() => { setEditingOptionIndex(null); setEditingValueIndex(null); setEditingValue(''); }} className="text-gray-400"><X className="w-3 h-3" /></button>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <span>{value}</span>
+                                                            <button type="button" onClick={() => handleStartEditValue(index, vIndex, value)} className="text-gray-400 hover:text-gray-600"><Edit2 className="w-3 h-3" /></button>
+                                                            <button type="button" onClick={() => handleRemoveValue(index, vIndex)} className="text-gray-400 hover:text-red-500"><X className="w-3 h-3" /></button>
+                                                        </>
+                                                    )}
+                                                </span>
+                                            ))}
+                                        </div>
+
+                                        <div className="flex gap-2">
+                                            <input type="text" placeholder={`Add ${option.name} value...`} className="flex-1 rounded-lg border border-gray-300 dark:border-gray-700 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-violet-500" onKeyDown={(e) => { if (e.key === 'Enter') { handleAddValue(index, e.target.value); e.target.value = ''; } }} />
+                                            <button type="button" onClick={(e) => { const input = e.target.closest('.flex').querySelector('input'); if (input.value.trim()) { handleAddValue(index, input.value); input.value = ''; } }} className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-xs font-medium text-gray-700 dark:text-gray-300">Add</button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        <div className="rounded-xl border border-gray-200 dark:border-gray-800 p-3 space-y-3">
+                            <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">Add Option</h4>
+                            <div>
+                                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Option name</label>
+                                <input type="text" value={newOptionName} onChange={(e) => setNewOptionName(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleAddOption)} placeholder="e.g., Size" className="w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-violet-500" />
+                            </div>
+                            <div>
+                                <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1">Values (separated by /)</label>
+                                <input type="text" value={newOptionValues} onChange={(e) => setNewOptionValues(e.target.value)} onKeyDown={(e) => handleKeyDown(e, handleAddOption)} placeholder="e.g., S / M / L / XL" className="w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-violet-500 focus:border-violet-500" />
+                            </div>
+                            <button type="button" onClick={handleAddOption} disabled={!newOptionName.trim() || !newOptionValues.trim()} className="flex items-center justify-center gap-1.5 w-full h-10 rounded-lg bg-violet-600 text-white text-sm font-medium hover:bg-violet-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                                <Plus className="w-4 h-4" /> Add Option
+                            </button>
+                        </div>
+
+                        {options.length === 0 && (
+                            <div className="rounded-xl bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 p-3">
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium">Quick presets</p>
+                                <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+                                    {PRESETS.map((preset) => (
+                                        <button key={preset.name} type="button" onClick={() => handleApplyPreset(preset)} className="shrink-0 px-3 py-1.5 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-xs text-gray-600 dark:text-gray-400 hover:border-violet-300 hover:text-violet-600 transition-colors">
+                                            {preset.name} ({preset.values.length})
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
+        );
+    }
 
     return (
         <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">

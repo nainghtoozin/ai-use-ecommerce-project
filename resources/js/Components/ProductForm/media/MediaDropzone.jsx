@@ -10,6 +10,7 @@ export default function MediaDropzone({
     maxSizeMB = 2,
     existingCount = 0,
     error,
+    compact = false,
 }) {
     const [isDragging, setIsDragging] = useState(false);
     const [uploadErrors, setUploadErrors] = useState([]);
@@ -100,7 +101,7 @@ export default function MediaDropzone({
                 onClick={handleClick}
                 className={`
                     relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed
-                    px-4 py-8 text-center cursor-pointer transition-all duration-200
+                    px-4 ${compact ? 'py-4' : 'py-8'} text-center cursor-pointer transition-all duration-200
                     ${isDragging
                         ? 'border-blue-500 bg-blue-50 scale-[1.01]'
                         : 'border-gray-200 bg-gray-50/50 hover:border-gray-300 hover:bg-gray-50'
@@ -118,15 +119,15 @@ export default function MediaDropzone({
                 />
 
                 <div className={`
-                    w-10 h-10 rounded-xl flex items-center justify-center mb-3 transition-colors
+                    ${compact ? 'w-8 h-8 mb-2' : 'w-10 h-10 mb-3'} rounded-xl flex items-center justify-center transition-colors
                     ${isDragging ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-400'}
                 `}>
-                    <Upload className="w-5 h-5" />
+                    <Upload className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
                 </div>
 
-                <p className="text-sm text-gray-700 dark:text-gray-300 mb-1">
+                <p className={`${compact ? 'text-xs' : 'text-sm'} text-gray-700 dark:text-gray-300 mb-1`}>
                     <span className="font-medium text-blue-600">Click to upload</span>
-                    {' '}or drag and drop
+                    {!compact && <> or drag and drop</>}
                 </p>
                 <p className="text-xs text-gray-400 dark:text-gray-500">
                     JPG, PNG, WEBP or GIF (max {maxSizeMB}MB)

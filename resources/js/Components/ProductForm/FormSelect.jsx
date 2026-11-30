@@ -1,3 +1,4 @@
+import FormError from './FormError';
 export default function FormSelect({
     label,
     name,
@@ -54,7 +55,7 @@ export default function FormSelect({
                     </svg>
                 </div>
             </div>
-            {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+            {error && <FormError>{error}</FormError>}
             {helpText && !error && <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{helpText}</p>}
         </div>
     );

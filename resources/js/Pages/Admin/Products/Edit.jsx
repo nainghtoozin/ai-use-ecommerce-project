@@ -71,7 +71,7 @@ export default function ProductEdit({ product, categories, units = [], brands = 
         >
             <Head title={`Edit ${product.name}`} />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-6">
                 <form onSubmit={(e) => { e.preventDefault(); submit(); }}>
                     <div className="flex flex-col lg:flex-row gap-6">
                         <div className="flex-1 min-w-0">
@@ -107,7 +107,7 @@ export default function ProductEdit({ product, categories, units = [], brands = 
                             />
                         </div>
 
-                        <div className="w-full lg:w-64 flex-shrink-0">
+                        <div className="hidden md:block w-full lg:w-64 flex-shrink-0">
                             <SidebarSection
                                 processing={processing}
                                 isEdit
@@ -122,6 +122,15 @@ export default function ProductEdit({ product, categories, units = [], brands = 
                         </div>
                     </div>
                 </form>
+            </div>
+            {/* Mobile sticky action bar */}
+            <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 px-4 py-3 flex gap-3" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}>
+                <button type="button" onClick={cancel} className="flex-1 h-11 rounded-xl border border-gray-300 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Cancel
+                </button>
+                <button type="button" onClick={() => submit()} disabled={processing} className="flex-[2] h-11 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-sm font-semibold disabled:opacity-50">
+                    {processing ? 'Saving...' : 'Save Changes'}
+                </button>
             </div>
         </AdminLayout>
     );

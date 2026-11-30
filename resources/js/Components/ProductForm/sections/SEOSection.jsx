@@ -1,3 +1,4 @@
+import FormError from '../FormError';
 import FormInput from '../FormInput';
 import FormTextarea from '../FormTextarea';
 import getImagePreviewUrl from '@/Utils/getImagePreviewUrl';
@@ -92,7 +93,7 @@ export default function SEOSection({
                         <span className="text-xs text-gray-400 dark:text-gray-500">JPG, PNG, WEBP (max 2MB)</span>
                     </div>
                 )}
-                {errors.seo_image && <p className="mt-1 text-xs text-red-600">{errors.seo_image}</p>}
+                {errors.seo_image && <FormError>{errors.seo_image}</FormError>}
             </div>
         </div>
     );

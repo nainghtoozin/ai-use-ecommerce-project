@@ -11,6 +11,7 @@ export default function VariantTable({
     totalCombinations = 0,
     maxCombinations = 100,
     hasExistingVariants = false,
+    mobile = false,
 }) {
     const [expandedId, setExpandedId] = useState(null);
     const [showWarning, setShowWarning] = useState(false);
@@ -44,6 +45,150 @@ export default function VariantTable({
         const stock = parseInt(v.stock) || 0;
         return sum + (price * stock);
     }, 0);
+
+    if (mobile) {
+        return (
+            <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                            Variants {variants.length > 0 && <span className="text-xs font-normal text-gray-400">({variants.length})</span>}
+                        </h3>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                            {totalCombinations > 0 && totalCombinations <= maxCombinations && `Will generate ${totalCombinations} combination${totalCombinations !== 1 ? 's' : ''}`}
+                            {totalCombinations > maxCombinations && `${totalCombinations} combinations exceeds limit`}
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        {options.length > 0 && (
+                            <>
+                                <button type="button" onClick={handleGenerate} disabled={totalCombinations === 0} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-medium hover:bg-violet-700 disabled:opacity-50">
+                                    <Plus className="w-3.5 h-3.5" /> {hasExistingVariants ? 'Regenerate' : 'Generate'}
+                                </button>
+                                {variants.length > 0 && (
+                                    <button type="button" onClick={onClearAll} className="text-xs text-red-600 font-medium">Clear</button>
+                                )}
+                            </>
+                        )}
+                    </div>
+                </div>
+
+                {showWarning && (
+                    <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                        <div className="flex-1">
+                            <p className="text-xs font-medium text-amber-800 dark:text-amber-200">Too many combinations</p>
+                            <p className="text-xs text-amber-700 dark:text-amber-300">Generating {totalCombinations} variants may cause performance issues.</p>
+                        </div>
+                        <button type="button" onClick={() => setShowWarning(false)} className="text-amber-400"><X className="w-4 h-4" /></button>
+                    </div>
+                )}
+
+                {variants.length > 0 && (
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                        <div><span className="text-gray-500">Stock:</span> <span className="font-medium">{totalStock}</span></div>
+                        <div><span className="text-gray-500">Value:</span> <span className="font-medium">${totalValue.toFixed(2)}</span></div>
+                    </div>
+                )}
+
+                {variants.length === 0 ? (
+                    <div className="py-8 text-center">
+                        <p className="text-sm text-gray-600 dark:text-gray-400 font-medium">No variants yet</p>
+                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Add options above, then generate combinations</p>
+                    </div>
+                ) : (
+                    <div className="space-y-2">
+                        {variants.map((variant, index) => {
+                            const isExpanded = expandedId === variant.id;
+                            const stockVal = parseInt(variant.stock) || 0;
+                            const stockColor = stockVal === 0 ? 'text-red-600' : stockVal <= 5 ? 'text-amber-600' : 'text-green-600';
+                            const isExisting = variant.id && !String(variant.id).startsWith('temp_');
+                            return (
+                                <div key={variant.id} className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 p-3 space-y-2">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex flex-wrap gap-1 flex-1">
+                                            {variant.options.map((opt, i) => (
+                                                <span key={i} className="inline-flex px-1.5 py-0.5 rounded text-xs font-medium bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300">{opt}</span>
+                                            ))}
+                                            {isExisting && <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-600">Saved</span>}
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <button
+                                                type="button"
+                                                onClick={() => setExpandedId(isExpanded ? null : variant.id)}
+                                                className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-sm font-medium text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700 active:bg-blue-100 dark:text-blue-400 dark:hover:bg-blue-900/30"
+                                            >
+                                                {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                                                {isExpanded ? 'Collapse' : 'Expand'}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleRemoveVariant(index)}
+                                                className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 hover:text-red-700 active:bg-red-100 dark:text-red-400 dark:hover:bg-red-900/30"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-3 gap-2">
+                                        <div>
+                                            <label className="block text-[10px] text-gray-500 mb-0.5">SKU</label>
+                                            <input type="text" value={variant.sku || ''} onChange={(e) => { const updated = [...variants]; updated[index] = { ...updated[index], sku: e.target.value }; setVariants(updated); }} placeholder="Auto" className="w-full rounded border border-gray-200 dark:border-gray-800 px-2 py-1 text-xs" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-[10px] text-gray-500 mb-0.5">Price</label>
+                                            <input type="number" value={variant.price} onChange={(e) => { const updated = [...variants]; updated[index] = { ...updated[index], price: e.target.value }; setVariants(updated); }} placeholder="0.00" step="0.01" min="0" className="w-full rounded border border-gray-200 dark:border-gray-800 px-2 py-1 text-xs" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-[10px] text-gray-500 mb-0.5">Stock</label>
+                                            <input type="number" value={variant.stock} onChange={(e) => { const updated = [...variants]; updated[index] = { ...updated[index], stock: e.target.value }; setVariants(updated); }} placeholder="0" min="0" className={`w-full rounded border border-gray-200 dark:border-gray-800 px-2 py-1 text-xs ${stockColor}`} />
+                                        </div>
+                                    </div>
+
+                                    {isExpanded && (
+                                        <div className="space-y-2 pt-2 border-t border-gray-200 dark:border-gray-800">
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <div>
+                                                    <label className="block text-[10px] text-gray-500 mb-0.5">Compare price</label>
+                                                    <input type="number" value={variant.compare_price || ''} onChange={(e) => { const updated = [...variants]; updated[index] = { ...updated[index], compare_price: e.target.value }; setVariants(updated); }} placeholder="0.00" step="0.01" min="0" className="w-full rounded border border-gray-200 dark:border-gray-800 px-2 py-1 text-xs" />
+                                                </div>
+                                                <div>
+                                                    <label className="block text-[10px] text-gray-500 mb-0.5">Cost</label>
+                                                    <input type="number" value={variant.cost_price || ''} onChange={(e) => { const updated = [...variants]; updated[index] = { ...updated[index], cost_price: e.target.value }; setVariants(updated); }} placeholder="0.00" step="0.01" min="0" className="w-full rounded border border-gray-200 dark:border-gray-800 px-2 py-1 text-xs" />
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] text-gray-500 mb-0.5">Status</label>
+                                                <select value={variant.status || 'active'} onChange={(e) => { const updated = [...variants]; updated[index] = { ...updated[index], status: e.target.value }; setVariants(updated); }} className="w-full rounded border border-gray-200 dark:border-gray-800 px-2 py-1 text-xs">
+                                                    <option value="active">Active</option>
+                                                    <option value="inactive">Inactive</option>
+                                                    <option value="draft">Draft</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] text-gray-500 mb-0.5">Image</label>
+                                                <div className="flex items-center gap-2">
+                                                    <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" id={`mobile-variant-image-${variant.id}`} onChange={(e) => { const file = e.target.files?.[0]; if (file) { const updated = [...variants]; updated[index] = { ...updated[index], imageFile: file, imageRemoved: false }; setVariants(updated); } e.target.value = ''; }} />
+                                                    <label htmlFor={`mobile-variant-image-${variant.id}`} className="w-12 h-12 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden cursor-pointer">
+                                                        {variant.imageFile ? <img src={URL.createObjectURL(variant.imageFile)} alt="Preview" className="w-full h-full object-cover" /> : variant.existingImageUrl && !variant.imageRemoved ? <img src={variant.existingImageUrl} alt="Variant" className="w-full h-full object-cover" /> : <Camera className="w-4 h-4 text-gray-400" />}
+                                                    </label>
+                                                    {(variant.imageFile || (variant.existingImageUrl && !variant.imageRemoved)) && (
+                                                        <button type="button" onClick={() => { const updated = [...variants]; updated[index] = { ...updated[index], imageFile: null, imageRemoved: updated[index].existingImageUrl ? true : false }; setVariants(updated); }} className="text-xs text-red-600">Remove</button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+        );
+    }
 
     return (
         <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">

@@ -1,3 +1,5 @@
+import FormError from './FormError';
+
 export default function FormTextarea({
     label,
     name,
@@ -40,9 +42,11 @@ export default function FormTextarea({
                 rows={rows}
                 disabled={disabled}
                 className={textareaClasses}
+                aria-invalid={error ? 'true' : 'false'}
+                aria-describedby={error ? `${name}-error` : undefined}
                 {...props}
             />
-            {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+            <FormError id={`${name}-error`}>{error}</FormError>
             {helpText && !error && <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{helpText}</p>}
         </div>
     );

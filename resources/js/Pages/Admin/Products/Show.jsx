@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { adminUrl } from '@/Utils/adminUrl';
@@ -19,6 +19,7 @@ import {
     Calendar,
     TrendingDown,
     AlertCircle,
+    Trash2,
 } from 'lucide-react';
 
 const TYPE_ICONS = {
@@ -88,6 +89,13 @@ export default function ProductShow({ product, relatedCombos = [] }) {
     const comboItems = product.combo_items || [];
     const safeRelatedCombos = relatedCombos || [];
 
+    const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
+    useEffect(() => {
+        const handler = () => setIsMobile(window.innerWidth < 768);
+        window.addEventListener('resize', handler);
+        return () => window.removeEventListener('resize', handler);
+    }, []);
+
     let priceRange = null;
     if (isVariable && variants.length > 0) {
         const prices = variants.map(v => v.price || product.price || 0).filter(p => p > 0);
@@ -97,6 +105,240 @@ export default function ProductShow({ product, relatedCombos = [] }) {
                 max: Math.max(...prices),
             };
         }
+    }
+
+    if (isMobile) {
+        const gallery = product.gallery_images_url || product.gallery_images || [];
+        const mobileStatus = product.status === 'active' ? 'Active' : product.status === 'draft' ? 'Draft' : 'Inactive';
+
+        return (
+            <AdminLayout>
+                <Head title={product.name} />
+                <div className="space-y-3 px-3 py-4 pb-6">
+                    <div className="flex items-center gap-2">
+                        <Link href={adminUrl('/admin/products')} className="rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-gray-800">
+                            <ArrowLeft className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                        </Link>
+                        <div className="min-w-0 flex-1">
+                            <h1 className="truncate text-lg font-semibold text-gray-900 dark:text-gray-100">{product.name}</h1>
+                            <div className="mt-1 flex flex-wrap gap-1.5">
+                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${typeConfig}`}>{TYPE_LABELS[product.type] || 'Single'}</span>
+                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${product.status === 'active' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-600'}`}>{mobileStatus}</span>
+                            </div>
+                        </div>
+                        <div className="flex flex-shrink-0 items-center gap-2">
+                            {can('products.edit') && (
+                                <Link href={adminUrl(`/admin/products/${product.id}/edit`)} className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white hover:bg-blue-700">
+                                    <Edit3 className="h-3.5 w-3.5" />
+                                    Edit
+                                </Link>
+                            )}
+                            {can('products.delete') && (
+                                <button type="button" onClick={() => setDeleteModalOpen(true)} className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:bg-gray-900">
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                    Delete
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+                        {product.photo1_url ? (
+                            <img src={product.photo1_url} alt={product.name} className="aspect-[4/3] max-h-[180px] w-full rounded-xl bg-gray-50 object-contain dark:bg-gray-950" />
+                        ) : (
+                            <div className="flex aspect-[4/3] max-h-[180px] w-full items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-950">
+                                <Package className="h-8 w-8 text-gray-300" />
+                            </div>
+                        )}
+                        {gallery.length > 0 && (
+                            <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+                                {gallery.map((url, idx) => (
+                                    <img key={idx} src={url} alt={`Gallery ${idx + 1}`} className="h-16 w-16 flex-shrink-0 rounded-lg border border-gray-200 object-cover dark:border-gray-800" />
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                            <div>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">SKU</p>
+                                <p className="font-medium text-gray-900 dark:text-gray-100">{product.sku || '—'}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">Category</p>
+                                <p className="font-medium text-gray-900 dark:text-gray-100">{product.category?.name || '—'}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">Brand</p>
+                                <p className="font-medium text-gray-900 dark:text-gray-100">{product.brand?.name || '—'}</p>
+                            </div>
+                            <div>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">Unit</p>
+                                <p className="font-medium text-gray-900 dark:text-gray-100">{product.unit?.short_name || '—'}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {isSingle && (
+                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+                            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Pricing & Inventory</h2>
+                            <div className="mt-2 grid grid-cols-2 gap-2">
+                                <div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Selling Price</p>
+                                    <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">{formatPrice(product.price)}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Stock</p>
+                                    <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">{product.stock} {product.unit?.short_name || ''}</p>
+                                </div>
+                            </div>
+                            {product.base_price && product.base_price > product.price && (
+                                <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">Compare at: {formatPrice(product.base_price)}</p>
+                            )}
+                        </div>
+                    )}
+
+                    {isVariable && (
+                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+                            <div className="flex items-center justify-between">
+                                <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Variants</h2>
+                                <span className="text-xs text-gray-500 dark:text-gray-400">{variants.length} variant{variants.length !== 1 ? 's' : ''}</span>
+                            </div>
+                            <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                                <div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Total Stock</p>
+                                    <p className="font-semibold text-gray-900 dark:text-gray-100">{totalStock}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Price Range</p>
+                                    <p className="font-semibold text-gray-900 dark:text-gray-100">{priceRange ? `${formatPrice(priceRange.min)} - ${formatPrice(priceRange.max)}` : formatPrice(product.price)}</p>
+                                </div>
+                            </div>
+                            <div className="mt-3 space-y-2">
+                                {variants.map((variant) => (
+                                    <div key={variant.id} className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 p-3">
+                                        <div className="flex flex-wrap gap-1">
+                                            <VariantLabel attrs={variant.attributes || {}} />
+                                        </div>
+                                        <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
+                                            <div>
+                                                <p className="text-gray-500 dark:text-gray-400">SKU</p>
+                                                <p className="font-medium text-gray-900 dark:text-gray-100">{variant.sku || '—'}</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-gray-500 dark:text-gray-400">Price</p>
+                                                <p className="font-medium text-gray-900 dark:text-gray-100">{variant.price ? formatPrice(variant.price) : 'Base'}</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-gray-500 dark:text-gray-400">Stock</p>
+                                                <p className="font-medium text-gray-900 dark:text-gray-100">{variant.stock ?? 0}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {isCombo && (
+                        <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+                            <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Combo Summary</h2>
+                            <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                                <div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Components</p>
+                                    <p className="font-semibold text-gray-900 dark:text-gray-100">{product.combo_summary?.item_count ?? comboItems.length}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Bundle Stock</p>
+                                    <p className="font-semibold text-gray-900 dark:text-gray-100">{product.combo_availability?.available_stock ?? 0}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Bundle Price</p>
+                                    <p className="font-semibold text-gray-900 dark:text-gray-100">{formatPrice(product.price)}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">Base Value</p>
+                                    <p className="font-semibold text-gray-900 dark:text-gray-100">{formatPrice(product.combo_summary?.base_price ?? 0)}</p>
+                                </div>
+                            </div>
+                            {comboItems.length > 0 && (
+                                <div className="mt-3 space-y-2">
+                                    {comboItems.map((item, idx) => (
+                                        <div key={item.id || idx} className="flex items-center gap-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 p-2">
+                                            {item.combo_product?.photo1_url ? (
+                                                <img src={item.combo_product.photo1_url} alt={item.combo_product?.name} className="h-10 w-10 rounded-lg object-cover" />
+                                            ) : (
+                                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-200"><Package className="h-4 w-4 text-gray-400" /></div>
+                                            )}
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-sm font-medium text-gray-900 dark:text-gray-100">{item.combo_product?.name || 'Unknown'}</p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400">Qty: {item.quantity}</p>
+                                            </div>
+                                            <p className="text-xs font-medium text-gray-900 dark:text-gray-100">{formatPrice(item.linked_variant ? item.linked_variant.price : item.combo_product?.price)}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {product.description && (
+                        <details className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+                            <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-gray-100">Description</summary>
+                            <div className="prose prose-sm mt-2 max-w-none dark:prose-invert" dangerouslySetInnerHTML={{ __html: product.description }} />
+                        </details>
+                    )}
+
+                    {(product.seo_title || product.seo_description || product.seo_keywords || product.seo_image_url) && (
+                        <details className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+                            <summary className="cursor-pointer text-sm font-semibold text-gray-900 dark:text-gray-100">Search Engine Listing</summary>
+                            <div className="mt-2 space-y-2">
+                                {product.seo_title && (
+                                    <div>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">SEO Title</p>
+                                        <p className="text-sm text-gray-700 dark:text-gray-300">{product.seo_title}</p>
+                                    </div>
+                                )}
+                                {product.seo_description && (
+                                    <div>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">SEO Description</p>
+                                        <p className="text-sm text-gray-700 dark:text-gray-300">{product.seo_description}</p>
+                                    </div>
+                                )}
+                                {product.seo_keywords && (
+                                    <div>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">SEO Keywords</p>
+                                        <p className="text-sm text-gray-700 dark:text-gray-300">{product.seo_keywords}</p>
+                                    </div>
+                                )}
+                                {product.seo_image_url && (
+                                    <div>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400">SEO Image</p>
+                                        <img src={product.seo_image_url} alt="SEO" className="mt-1 h-20 w-20 rounded-lg border border-gray-200 object-cover dark:border-gray-800" />
+                                    </div>
+                                )}
+                            </div>
+                        </details>
+                    )}
+                </div>
+
+                {deleteModalOpen && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+                        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-xl max-w-md w-full p-6">
+                            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Delete Product</h3>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">This action cannot be undone.</p>
+                            <div className="flex gap-3 justify-end">
+                                <button onClick={() => setDeleteModalOpen(false)} className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 transition-colors">Cancel</button>
+                                {!product.has_orders && (
+                                    <button onClick={() => router.delete(adminUrl(`/admin/products/${product.id}`), { onSuccess: () => setDeleteModalOpen(false) })} className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors">Delete</button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </AdminLayout>
+        );
     }
 
     return (
@@ -144,16 +386,16 @@ export default function ProductShow({ product, relatedCombos = [] }) {
         >
             <Head title={product.name} />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 md:py-6">
                 <div className="flex flex-col lg:flex-row gap-6">
                     {/* Main Content */}
                     <div className="flex-1 min-w-0 space-y-6">
                         {/* Images */}
                         <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-                            <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800">
+                            <div className="px-3 py-3 md:px-5 md:py-4 border-b border-gray-100 dark:border-gray-800">
                                 <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Images</h3>
                             </div>
-                            <div className="px-5 py-5">
+                            <div className="px-3 py-4 md:px-5 md:py-5">
                                 <div>
                                     {product.photo1_url ? (
                                         <div className="mb-4">
@@ -161,13 +403,13 @@ export default function ProductShow({ product, relatedCombos = [] }) {
                                             <img
                                                 src={product.photo1_url}
                                                 alt={product.name}
-                                                className="w-full max-w-md h-48 object-cover rounded-lg border border-gray-200 dark:border-gray-800"
+                                                className="w-full max-w-md h-40 md:h-48 object-cover rounded-lg border border-gray-200 dark:border-gray-800"
                                             />
                                         </div>
                                     ) : (
                                         <div className="mb-4">
                                             <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium">Featured Image</p>
-                                            <div className="w-full max-w-md h-48 rounded-lg border-2 border-dashed border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950">
+                                            <div className="w-full max-w-md h-40 md:h-48 rounded-lg border-2 border-dashed border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950">
                                                 <ProductImagePlaceholder className="w-full h-full" />
                                             </div>
                                         </div>
@@ -176,13 +418,13 @@ export default function ProductShow({ product, relatedCombos = [] }) {
                                     {(product.gallery_images_url || product.gallery_images)?.length > 0 && (
                                         <div>
                                             <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium">Gallery Images ({product.gallery_images.length})</p>
-                                            <div className="grid grid-cols-4 gap-3">
+                                            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
                                                 {(product.gallery_images_url || product.gallery_images).map((url, idx) => (
                                                     <img
                                                         key={idx}
                                                         src={url}
                                                         alt={`Gallery ${idx + 1}`}
-                                                        className="w-full h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-800"
+                                                        className="w-full h-20 md:h-24 object-cover rounded-lg border border-gray-200 dark:border-gray-800"
                                                     />
                                                 ))}
                                             </div>
@@ -195,10 +437,10 @@ export default function ProductShow({ product, relatedCombos = [] }) {
                         {/* Description */}
                         {product.description && (
                             <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-                                <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800">
+                                <div className="px-3 py-3 md:px-5 md:py-4 border-b border-gray-100 dark:border-gray-800">
                                     <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Description</h3>
                                 </div>
-                                <div className="px-5 py-5 prose prose-sm max-w-none dark:prose-invert" dangerouslySetInnerHTML={{ __html: product.description }} />
+                                <div className="px-3 py-4 md:px-5 md:py-5 prose prose-sm max-w-none dark:prose-invert" dangerouslySetInnerHTML={{ __html: product.description }} />
                             </div>
                         )}
 
@@ -207,13 +449,13 @@ export default function ProductShow({ product, relatedCombos = [] }) {
                             <>
                                 {/* Pricing Summary */}
                                 <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-                                    <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800">
+                                    <div className="px-3 py-3 md:px-5 md:py-4 border-b border-gray-100 dark:border-gray-800">
                                         <div className="flex items-center gap-2">
                                             <DollarSign className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                                             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Pricing</h3>
                                         </div>
                                     </div>
-                                    <div className="px-5 py-5">
+                                    <div className="px-3 py-4 md:px-5 md:py-5">
                                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                             <div>
                                                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Base Price</p>
@@ -249,14 +491,14 @@ export default function ProductShow({ product, relatedCombos = [] }) {
                                 {/* Variant Summary Cards */}
                                 {variants.length > 0 && (
                                     <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-                                        <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                                        <div className="px-3 py-3 md:px-5 md:py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
                                             <div className="flex items-center gap-2">
                                                 <Layers className="w-4 h-4 text-purple-500" />
                                                 <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Variants</h3>
                                             </div>
                                             <span className="text-xs text-gray-500 dark:text-gray-400">{variants.length} variant{variants.length !== 1 ? 's' : ''}</span>
                                         </div>
-                                        <div className="px-5 py-5">
+                                        <div className="px-3 py-4 md:px-5 md:py-5">
                                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-5">
                                                 <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-950 border border-gray-100 dark:border-gray-800">
                                                     <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Total Variants</p>
@@ -358,13 +600,13 @@ export default function ProductShow({ product, relatedCombos = [] }) {
                             <>
                                 {/* Pricing */}
                                 <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-                                    <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800">
+                                    <div className="px-3 py-3 md:px-5 md:py-4 border-b border-gray-100 dark:border-gray-800">
                                         <div className="flex items-center gap-2">
                                             <DollarSign className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                                             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Pricing</h3>
                                         </div>
                                     </div>
-                                    <div className="px-5 py-5">
+                                    <div className="px-3 py-4 md:px-5 md:py-5">
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <div>
                                                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Selling Price</p>
@@ -387,13 +629,13 @@ export default function ProductShow({ product, relatedCombos = [] }) {
 
                                 {/* Inventory */}
                                 <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-                                    <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800">
+                                    <div className="px-3 py-3 md:px-5 md:py-4 border-b border-gray-100 dark:border-gray-800">
                                         <div className="flex items-center gap-2">
                                             <BarChart3 className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                                             <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Inventory</h3>
                                         </div>
                                     </div>
-                                    <div className="px-5 py-5">
+                                    <div className="px-3 py-4 md:px-5 md:py-5">
                                         <div className="grid grid-cols-3 gap-4">
                                             <div>
                                                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Stock</p>
@@ -440,13 +682,13 @@ export default function ProductShow({ product, relatedCombos = [] }) {
                         {/* ── Variant Inventory Summary (for variable products) ── */}
                         {isVariable && variants.length > 0 && (
                             <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-                                <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800">
+                                <div className="px-3 py-3 md:px-5 md:py-4 border-b border-gray-100 dark:border-gray-800">
                                     <div className="flex items-center gap-2">
                                         <BarChart3 className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                                         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Inventory Summary</h3>
                                     </div>
                                 </div>
-                                <div className="px-5 py-5">
+                                <div className="px-3 py-4 md:px-5 md:py-5">
                                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                         <div className="p-3 rounded-lg bg-gray-50 dark:bg-gray-950 border border-gray-100 dark:border-gray-800">
                                             <div className="flex items-center gap-2 mb-1">
@@ -479,10 +721,10 @@ export default function ProductShow({ product, relatedCombos = [] }) {
                         {/* ── Related Combos ── */}
                         {safeRelatedCombos.length > 0 && (
                             <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-                                <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800">
+                                <div className="px-3 py-3 md:px-5 md:py-4 border-b border-gray-100 dark:border-gray-800">
                                     <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Included in Combos ({safeRelatedCombos.length})</h3>
                                 </div>
-                                <div className="px-5 py-5">
+                                <div className="px-3 py-4 md:px-5 md:py-5">
                                     <div className="space-y-2">
                                         {safeRelatedCombos.map((combo) => (
                                             <Link

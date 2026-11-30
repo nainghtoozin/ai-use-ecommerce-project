@@ -37,7 +37,9 @@ export default function AdminLayout({ children, header = null }) {
                     <main className="flex-1 min-w-0">
                         {children}
                     </main>
-                    <AdminFooter />
+                    <div className="hidden md:block">
+                        <AdminFooter />
+                    </div>
                 </div>
             </div>
         </>

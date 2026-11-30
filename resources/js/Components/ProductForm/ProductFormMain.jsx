@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import CollapseCard from '@/Components/CollapseCard';
 import BasicInfoSection from './sections/BasicInfoSection';
 import InventorySection from './sections/InventorySection';
@@ -9,6 +9,13 @@ import VariantSection from './Variants/VariantSection';
 import ComboBuilder from './Combo/ComboBuilder';
 import ComboSummary from './Combo/ComboSummary';
 import ComboPricingCard from './Combo/ComboPricingCard';
+import MobileBasicInfoSection from './mobile/MobileBasicInfoSection';
+import MobilePricingSection from './mobile/MobilePricingSection';
+import MobileInventorySection from './mobile/MobileInventorySection';
+import MobileSEOSection from './mobile/MobileSEOSection';
+import MobileDescriptionSection from './mobile/MobileDescriptionSection';
+import MobileMediaGallerySection from './mobile/MobileMediaGallerySection';
+import MobileStatusVisibilitySection from './mobile/MobileStatusVisibilitySection';
 
 export default function ProductFormMain({
     data,
@@ -42,6 +49,12 @@ export default function ProductFormMain({
 }) {
     const [descOpen, setDescOpen] = useState(false);
     const [seoOpen, setSeoOpen] = useState(false);
+    const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
+    useEffect(() => {
+        const handler = () => setIsMobile(window.innerWidth < 768);
+        window.addEventListener('resize', handler);
+        return () => window.removeEventListener('resize', handler);
+    }, []);
 
     const isVariable = data.product_type === 'variable';
     const isCombo = data.product_type === 'combo';
@@ -89,6 +102,110 @@ export default function ProductFormMain({
             lowStock,
         };
     }, [comboItems]);
+
+    if (isMobile) {
+        return (
+            <div className="space-y-4">
+                <MobileBasicInfoSection
+                    data={data}
+                    setData={setData}
+                    errors={errors}
+                    photo1File={photo1File}
+                    setPhoto1File={setPhoto1File}
+                    existingPhoto1Url={existingPhoto1Url}
+                    photo2File={photo2File}
+                    setPhoto2File={setPhoto2File}
+                    existingPhoto2Url={existingPhoto2Url}
+                    mediaLibrary={mediaLibrary}
+                    photo1MediaId={photo1MediaId}
+                    setPhoto1MediaId={setPhoto1MediaId}
+                    photo2MediaId={photo2MediaId}
+                    setPhoto2MediaId={setPhoto2MediaId}
+                />
+
+                {!isCombo && !isVariable && <MobilePricingSection data={data} setData={setData} errors={errors} />}
+
+                {isVariable && (
+                    <VariantSection variants={variants} setVariants={setVariants} mobile />
+                )}
+
+                {isCombo && (
+                    <ComboBuilder
+                        items={comboItems}
+                        setItems={setComboItems}
+                        selectableProducts={selectableProducts}
+                        comboPrice={parseFloat(data.price) || 0}
+                        existingComboItems={data.existing_combo_items || []}
+                        hideSummary={true}
+                        mobile
+                    />
+                )}
+
+                {isCombo && comboItemsWithSubtotals.length > 0 && (
+                    <ComboSummary
+                        items={comboItemsWithSubtotals}
+                        comboPrice={parseFloat(data.price) || 0}
+                        availability={comboAvailability}
+                        mobile
+                    />
+                )}
+
+                {isCombo && (
+                    <ComboPricingCard
+                        price={data.price}
+                        onPriceChange={(val) => setData('price', val)}
+                        estimatedCost={estimatedCost}
+                        error={errors.price}
+                        mobile
+                    />
+                )}
+
+                <MobileInventorySection data={data} setData={setData} errors={errors} isEdit={isEdit} />
+
+                <MobileMediaGallerySection
+                    errors={errors}
+                    existingGalleryImages={data.gallery_images || []}
+                    galleryFiles={galleryFiles}
+                    setGalleryFiles={setGalleryFiles}
+                    removedGalleryImages={removedGalleryImages}
+                    setRemovedGalleryImages={setRemovedGalleryImages}
+                    onGalleryOrderChange={(orderedPaths) => setData('gallery_images', orderedPaths)}
+                    mediaLibrary={mediaLibrary}
+                />
+
+                {!isCombo && (
+                    <CollapseCard
+                        title="Description"
+                        subtitle={(data.description || '').length > 0 ? `${(data.description || '').length} characters` : 'No description added yet'}
+                        isOpen={descOpen}
+                        onToggle={() => setDescOpen(!descOpen)}
+                    >
+                        <MobileDescriptionSection data={data} setData={setData} errors={errors} mediaLibrary={mediaLibrary} />
+                    </CollapseCard>
+                )}
+
+                <CollapseCard
+                    title="Search Engine Listing"
+                    subtitle={data.seo_title || data.seo_description || data.seo_keywords ? 'SEO data added' : 'No SEO data'}
+                    isOpen={seoOpen}
+                    onToggle={() => setSeoOpen(!seoOpen)}
+                >
+                    <MobileSEOSection
+                    data={data}
+                    setData={setData}
+                    errors={errors}
+                    seoImageFile={seoImageFile}
+                    setSeoImageFile={setSeoImageFile}
+                    removeSeoImage={removeSeoImage}
+                    setRemoveSeoImage={setRemoveSeoImage}
+                    existingSeoImageUrl={data.seo_image || null}
+                />
+                </CollapseCard>
+
+                <MobileStatusVisibilitySection data={data} setData={setData} errors={errors} />
+            </div>
+        );
+    }
 
     return (
         <div className="space-y-6">

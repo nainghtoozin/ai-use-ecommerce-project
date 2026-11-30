@@ -1,6 +1,6 @@
 import { Package, DollarSign, TrendingUp, Percent, AlertTriangle, CheckCircle } from 'lucide-react';
 
-export default function ComboSummary({ items, comboPrice, availability = null }) {
+export default function ComboSummary({ items, comboPrice, availability = null, mobile = false }) {
     if (items.length === 0) return null;
 
     const estimatedCost = items.reduce((sum, item) => sum + (item.subtotal || 0), 0);
@@ -19,6 +19,53 @@ export default function ComboSummary({ items, comboPrice, availability = null })
         const available = item.stock_available || 0;
         return available <= 0;
     });
+
+    if (mobile) {
+        const stockStatus = isOutOfStock ? 'Out of Stock' : hasLowStock ? 'Low Stock' : 'Available';
+
+        return (
+            <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+                <div className="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">Bundle Summary</h3>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">Cost and availability</p>
+                    </div>
+                    {availability && (
+                        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${availability.maxCombos === 0 ? 'bg-red-100 text-red-700' : availability.maxCombos < 5 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                            {availability.maxCombos} Available
+                        </span>
+                    )}
+                </div>
+
+                <div className="mt-2 grid grid-cols-2 gap-2.5" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+                    <div className="rounded-xl bg-gray-50 dark:bg-gray-950 p-2.5">
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400">Total Components</p>
+                        <p className="mt-1 text-lg font-bold leading-tight text-gray-900 dark:text-gray-100">{items.length}</p>
+                    </div>
+                    <div className="rounded-xl bg-gray-50 dark:bg-gray-950 p-2.5">
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400">Estimated Cost</p>
+                        <p className="mt-1 text-lg font-bold leading-tight text-gray-900 dark:text-gray-100">${estimatedCost.toFixed(2)}</p>
+                    </div>
+                    {availability && (
+                        <div className="rounded-xl bg-gray-50 dark:bg-gray-950 p-2.5">
+                            <p className="text-[11px] text-gray-500 dark:text-gray-400">Available Bundles</p>
+                            <p className="mt-1 text-lg font-bold leading-tight text-gray-900 dark:text-gray-100">{availability.maxCombos}</p>
+                        </div>
+                    )}
+                    <div className={`rounded-xl p-2.5 ${isOutOfStock ? 'bg-red-50' : hasLowStock ? 'bg-amber-50' : 'bg-emerald-50'}`}>
+                        <p className={`text-[11px] ${isOutOfStock ? 'text-red-600' : hasLowStock ? 'text-amber-600' : 'text-emerald-600'}`}>Stock Status</p>
+                        <p className={`mt-1 text-sm font-bold leading-tight ${isOutOfStock ? 'text-red-700' : hasLowStock ? 'text-amber-700' : 'text-emerald-700'}`}>{stockStatus}</p>
+                    </div>
+                </div>
+
+                {(isOutOfStock || hasLowStock) && (
+                    <p className={`mt-2 text-xs ${isOutOfStock ? 'text-red-700' : 'text-amber-700'}`}>
+                        {isOutOfStock ? 'Some components are out of stock.' : 'Some components have limited stock.'}
+                    </p>
+                )}
+            </div>
+        );
+    }
 
     return (
         <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">

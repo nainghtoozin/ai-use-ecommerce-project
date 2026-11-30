@@ -67,15 +67,15 @@ function ComboItemRow({ item, isBottleneck, index, labels = {} }) {
     const photoUrl = item.photo_url || null;
 
     return (
-        <div className={`group relative flex items-start gap-4 p-4 rounded-xl border transition-all ${isBottleneck ? 'border-orange-300 bg-orange-50/50 ring-1 ring-orange-200' : 'border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-gray-200 hover:shadow-sm'}`}>
-            <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-xs font-bold text-gray-500 dark:text-gray-400">
+        <div className={`group relative flex items-start gap-3 md:gap-4 p-4 rounded-xl border transition-all ${isBottleneck ? 'border-orange-300 bg-orange-50/50 ring-1 ring-orange-200' : 'border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-gray-200 hover:shadow-sm'}`}>
+            <div className="flex-shrink-0 w-9 h-9 md:w-10 md:h-10 rounded-lg bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-xs font-bold text-gray-500 dark:text-gray-400">
                 {index + 1}
             </div>
 
             {photoUrl ? (
-                <img src={photoUrl} alt={item.product_name} className="flex-shrink-0 w-14 h-14 rounded-lg object-cover border border-gray-100 dark:border-gray-800" />
+                <img src={photoUrl} alt={item.product_name} className="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-lg object-cover border border-gray-100 dark:border-gray-800" />
             ) : (
-                <div className="flex-shrink-0 w-14 h-14 rounded-lg bg-gray-50 dark:bg-gray-950 border border-gray-100 dark:border-gray-800 flex items-center justify-center">
+                <div className="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-lg bg-gray-50 dark:bg-gray-950 border border-gray-100 dark:border-gray-800 flex items-center justify-center">
                     <Package className="w-6 h-6 text-gray-300" />
                 </div>
             )}
@@ -193,7 +193,7 @@ export default function ComboViewDetail({ product }) {
         <>
             {/* Bundle Overview Card */}
             <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl border border-orange-100 overflow-hidden">
-                <div className="px-5 py-4 border-b border-orange-100/60">
+                <div className="px-3 py-3 md:px-5 md:py-4 border-b border-orange-100/60">
                     <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center">
                             <Package className="w-4 h-4 text-orange-600" />
@@ -201,8 +201,8 @@ export default function ComboViewDetail({ product }) {
                         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Bundle Overview</h3>
                     </div>
                 </div>
-                <div className="px-5 py-5">
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="px-3 py-4 md:px-5 md:py-5">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4">
                         <div className="p-3 rounded-lg bg-white dark:bg-gray-900/80 border border-orange-100/60">
                             <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">Components</p>
                             <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{itemCount}</p>
@@ -224,7 +224,7 @@ export default function ComboViewDetail({ product }) {
                     </div>
 
                     {savings > 0 && (
-                        <div className="mt-4 flex items-center gap-4">
+                        <div className="mt-4 flex items-center gap-3 md:gap-4">
                             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
                                 <TrendingDown className="w-3.5 h-3.5" />
                                 Save {formatPrice(savings)} ({savingsPct}%)
@@ -297,7 +297,7 @@ export default function ComboViewDetail({ product }) {
 
             {/* Bundle Includes Section */}
             <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-                <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+                <div className="px-3 py-3 md:px-5 md:py-4 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                         <Package className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Bundle Includes</h3>
@@ -325,13 +325,13 @@ export default function ComboViewDetail({ product }) {
 
             {/* Pricing Breakdown */}
             <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-                <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800">
+                <div className="px-3 py-3 md:px-5 md:py-4 border-b border-gray-100 dark:border-gray-800">
                     <div className="flex items-center gap-2">
                         <TrendingDown className="w-4 h-4 text-gray-400 dark:text-gray-500" />
                         <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Pricing Breakdown</h3>
                     </div>
                 </div>
-                <div className="px-5 py-5">
+                <div className="px-3 py-4 md:px-5 md:py-5">
                     <div className="space-y-3">
                         {resolvedItems.map((item) => (
                             <div key={item.id} className="flex items-center justify-between text-sm">

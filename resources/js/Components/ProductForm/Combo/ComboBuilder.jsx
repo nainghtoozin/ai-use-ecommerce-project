@@ -11,6 +11,7 @@ export default function ComboBuilder({
     comboPrice = 0,
     existingComboItems = [],
     hideSummary = false,
+    mobile = false,
 }) {
     const [localItems, setLocalItems] = useState([]);
 
@@ -130,11 +131,87 @@ export default function ComboBuilder({
         .filter((item) => !item.variant_id)
         .map((item) => item.product_id);
 
+    if (mobile) {
+        return (
+            <div className="space-y-3">
+                <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+                    <div className="flex items-center gap-2">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100">
+                            <Gift className="h-4 w-4 text-orange-600" />
+                        </div>
+                        <div>
+                            <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">Combo Builder</h3>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">Select products or variants to build your bundle</p>
+                        </div>
+                    </div>
+                </div>
+
+                <ComboSelector products={selectableProducts} onSelect={handleSelect} excludeIds={excludedIds} mobile />
+
+                {localItems.length === 0 && (
+                    <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950 p-4 text-center">
+                        <Package className="mx-auto mb-2 h-8 w-8 text-gray-300" />
+                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400">No components yet</p>
+                        <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">Search and add products above to start building your combo</p>
+                    </div>
+                )}
+
+                {localItems.length > 0 && (
+                    <div className={`rounded-2xl border p-3 ${availability.maxCombos === 0 ? 'border-red-200 bg-red-50' : availability.maxCombos < 5 ? 'border-amber-200 bg-amber-50' : 'border-emerald-200 bg-emerald-50'}`}>
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2">
+                                {availability.maxCombos === 0 ? <AlertTriangle className="h-4 w-4 text-red-600" /> : availability.maxCombos < 5 ? <AlertCircle className="h-4 w-4 text-amber-600" /> : <CheckCircle className="h-4 w-4 text-emerald-600" />}
+                                <div>
+                                    <p className={`text-sm font-semibold ${availability.maxCombos === 0 ? 'text-red-700' : availability.maxCombos < 5 ? 'text-amber-700' : 'text-emerald-700'}`}>
+                                        {availability.maxCombos === 0 ? 'Out of Stock' : `${availability.maxCombos} bundle${availability.maxCombos !== 1 ? 's' : ''} available`}
+                                    </p>
+                                    {availability.bottleneck && (
+                                        <p className="text-xs text-gray-600 dark:text-gray-400">Limited by {availability.bottleneck.product_name}{availability.bottleneck.variant_label ? ` (${availability.bottleneck.variant_label})` : ''}</p>
+                                    )}
+                                </div>
+                            </div>
+                            <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{availability.maxCombos}</p>
+                        </div>
+                    </div>
+                )}
+
+                {localItems.length > 0 && (
+                    <div className="space-y-2">
+                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{localItems.length} component{localItems.length !== 1 ? 's' : ''}</p>
+                        {itemsWithSubtotals.map((item, index) => (
+                            <ComboItemCard
+                                key={item.id}
+                                item={item}
+                                index={index}
+                                onRemove={handleRemove}
+                                onQuantityChange={handleQuantityChange}
+                                isBottleneck={availability.bottleneck?.id === item.id}
+                                maxCombos={availability.maxCombos}
+                                mobile
+                            />
+                        ))}
+                    </div>
+                )}
+
+                {!hideSummary && itemsWithSubtotals.length > 0 && (
+                    <ComboSummary items={itemsWithSubtotals} comboPrice={comboPrice} availability={availability} mobile />
+                )}
+
+                {localItems.length === 0 && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+                        <p className="text-xs font-medium text-amber-700">No components selected</p>
+                        <p className="mt-0.5 text-[11px] text-amber-600">A combo product requires at least one component.</p>
+                    </div>
+                )}
+            </div>
+        );
+    }
+
     return (
         <div className="space-y-4">
             {/* Header */}
             <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
-                <div className="px-5 py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-orange-50/50 to-amber-50/50">
+                <div className="px-3 py-3 md:px-5 md:py-4 border-b border-gray-100 dark:border-gray-800 bg-gradient-to-r from-orange-50/50 to-amber-50/50">
                     <div className="flex items-center gap-3">
                         <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center">
                             <Gift className="w-4 h-4 text-orange-600" />
@@ -146,7 +223,7 @@ export default function ComboBuilder({
                     </div>
                 </div>
 
-                <div className="p-5 space-y-4">
+                <div className="p-3 md:p-5 space-y-3 md:space-y-4">
                     {/* Selector */}
                     <ComboSelector
                         products={selectableProducts}
@@ -156,9 +233,9 @@ export default function ComboBuilder({
 
                     {/* Empty state */}
                     {localItems.length === 0 && (
-                        <div className="text-center py-10">
-                            <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto mb-3">
-                                <Package className="w-7 h-7 text-gray-300" />
+                        <div className="text-center py-6 md:py-10">
+                            <div className="w-10 h-10 md:w-14 md:h-14 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center mx-auto mb-3">
+                                <Package className="w-5 h-5 md:w-7 md:h-7 text-gray-300" />
                             </div>
                             <p className="text-sm font-medium text-gray-600 dark:text-gray-400">No components yet</p>
                             <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 max-w-xs mx-auto">
@@ -169,7 +246,7 @@ export default function ComboBuilder({
 
                     {/* Availability Summary */}
                     {localItems.length > 0 && (
-                        <div className={`rounded-xl p-4 border-2 ${
+                        <div className={`rounded-xl p-3 md:p-4 border-2 ${
                             availability.maxCombos === 0
                                 ? 'bg-red-50 border-red-200'
                                 : availability.maxCombos < 5

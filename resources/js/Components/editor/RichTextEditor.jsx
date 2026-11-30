@@ -31,14 +31,14 @@ import {
     RemoveFormatting,
 } from 'lucide-react';
 
-function ToolbarButton({ onClick, isActive, disabled, children, title }) {
+function ToolbarButton({ onClick, isActive, disabled, children, title, mobile = false }) {
     return (
         <button
             type="button"
             onClick={onClick}
             disabled={disabled}
             title={title}
-            className={`p-1.5 rounded transition-colors ${
+            className={`${mobile ? 'p-2' : 'p-1.5'} rounded transition-colors ${
                 isActive
                     ? 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300'
                     : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-200'
@@ -53,10 +53,11 @@ function ToolbarDivider() {
     return <div className="w-px h-6 bg-gray-200 dark:bg-gray-700 mx-1" />;
 }
 
-function Toolbar({ editor, mediaLibrary = [] }) {
+function Toolbar({ editor, mediaLibrary = [], mobile = false }) {
     const fileInputRef = useRef(null);
     const [libraryOpen, setLibraryOpen] = useState(false);
     const [uploading, setUploading] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
 
     if (!editor) return null;
 
@@ -118,88 +119,175 @@ function Toolbar({ editor, mediaLibrary = [] }) {
         editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
     };
 
+    const showSecondary = !mobile || moreOpen;
+
+    // Desktop: preserve original full toolbar layout (all buttons visible)
+    if (!mobile) {
+        return (
+            <div className="flex flex-wrap items-center gap-0.5 px-3 py-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 rounded-t-lg">
+                <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} title="Undo">
+                    <Undo className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} title="Redo">
+                    <Redo className="w-4 h-4" />
+                </ToolbarButton>
+
+                <ToolbarDivider />
+
+                <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} isActive={editor.isActive('heading', { level: 1 })} title="Heading 1">
+                    <Heading1 className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} isActive={editor.isActive('heading', { level: 2 })} title="Heading 2">
+                    <Heading2 className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} isActive={editor.isActive('heading', { level: 3 })} title="Heading 3">
+                    <Heading3 className="w-4 h-4" />
+                </ToolbarButton>
+
+                <ToolbarDivider />
+
+                <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} isActive={editor.isActive('bold')} title="Bold">
+                    <Bold className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} isActive={editor.isActive('italic')} title="Italic">
+                    <Italic className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().toggleUnderline().run()} isActive={editor.isActive('underline')} title="Underline">
+                    <UnderlineIcon className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().toggleStrike().run()} isActive={editor.isActive('strike')} title="Strikethrough">
+                    <Strikethrough className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().toggleHighlight().run()} isActive={editor.isActive('highlight')} title="Highlight">
+                    <Highlighter className="w-4 h-4" />
+                </ToolbarButton>
+
+                <ToolbarDivider />
+
+                <ToolbarButton onClick={() => editor.chain().focus().toggleBulletList().run()} isActive={editor.isActive('bulletList')} title="Bullet List">
+                    <List className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().toggleOrderedList().run()} isActive={editor.isActive('orderedList')} title="Ordered List">
+                    <ListOrdered className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().toggleBlockquote().run()} isActive={editor.isActive('blockquote')} title="Blockquote">
+                    <Quote className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().toggleCodeBlock().run()} isActive={editor.isActive('codeBlock')} title="Code Block">
+                    <Code className="w-4 h-4" />
+                </ToolbarButton>
+
+                <ToolbarDivider />
+
+                <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('left').run()} isActive={editor.isActive({ textAlign: 'left' })} title="Align Left">
+                    <AlignLeft className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('center').run()} isActive={editor.isActive({ textAlign: 'center' })} title="Align Center">
+                    <AlignCenter className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('right').run()} isActive={editor.isActive({ textAlign: 'right' })} title="Align Right">
+                    <AlignRight className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('justify').run()} isActive={editor.isActive({ textAlign: 'justify' })} title="Justify">
+                    <AlignJustify className="w-4 h-4" />
+                </ToolbarButton>
+
+                <ToolbarDivider />
+
+                <ToolbarButton onClick={setLink} isActive={editor.isActive('link')} title="Link">
+                    <LinkIcon className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={addImage} title="Image URL">
+                    <ImageIcon className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => fileInputRef.current?.click()} title={uploading ? 'Uploading...' : 'Upload Image'}>
+                    <ImageIcon className="w-4 h-4" />
+                    <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileUpload} disabled={uploading} />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => setLibraryOpen(true)} title="Choose from Media Library">
+                    <i className="bi bi-images text-[14px]"></i>
+                </ToolbarButton>
+                <MediaLibraryPicker
+                    open={libraryOpen}
+                    onClose={() => setLibraryOpen(false)}
+                    media={mediaLibrary}
+                    selectedId={null}
+                    onSelect={handleLibrarySelect}
+                />
+                <ToolbarButton onClick={addTable} title="Insert Table">
+                    <TableIcon className="w-4 h-4" />
+                </ToolbarButton>
+                <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Horizontal Rule">
+                    <Minus className="w-4 h-4" />
+                </ToolbarButton>
+
+                <ToolbarDivider />
+
+                <ToolbarButton onClick={() => editor.chain().focus().clearNodes().unsetAllMarks().run()} title="Clear Formatting">
+                    <RemoveFormatting className="w-4 h-4" />
+                </ToolbarButton>
+
+                <div className="ml-auto flex items-center gap-1">
+                    <label className="text-xs text-gray-500 dark:text-gray-400 mr-1">Color:</label>
+                    <input
+                        type="color"
+                        onChange={(e) => editor.chain().focus().setColor(e.target.value).run()}
+                        value={editor.getAttributes('textStyle').color || '#000000'}
+                        className="w-6 h-6 rounded cursor-pointer border-0 p-0"
+                        title="Text Color"
+                    />
+                </div>
+            </div>
+        );
+    }
+
+    // Mobile compact toolbar
     return (
-        <div className="flex flex-wrap items-center gap-0.5 px-3 py-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 rounded-t-lg">
-            <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} title="Undo">
-                <Undo className="w-4 h-4" />
+        <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 rounded-t-lg">
+            <ToolbarButton mobile onClick={() => editor.chain().focus().toggleBold().run()} isActive={editor.isActive('bold')} title="Bold">
+                <Bold className="w-4 h-4" />
             </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} title="Redo">
-                <Redo className="w-4 h-4" />
+            <ToolbarButton mobile onClick={() => editor.chain().focus().toggleItalic().run()} isActive={editor.isActive('italic')} title="Italic">
+                <Italic className="w-4 h-4" />
+            </ToolbarButton>
+            <ToolbarButton mobile onClick={() => editor.chain().focus().toggleUnderline().run()} isActive={editor.isActive('underline')} title="Underline">
+                <UnderlineIcon className="w-4 h-4" />
             </ToolbarButton>
 
             <ToolbarDivider />
 
-            <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} isActive={editor.isActive('heading', { level: 1 })} title="Heading 1">
+            <ToolbarButton mobile onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} isActive={editor.isActive('heading', { level: 1 })} title="Heading 1">
                 <Heading1 className="w-4 h-4" />
             </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} isActive={editor.isActive('heading', { level: 2 })} title="Heading 2">
+            <ToolbarButton mobile onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} isActive={editor.isActive('heading', { level: 2 })} title="Heading 2">
                 <Heading2 className="w-4 h-4" />
             </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} isActive={editor.isActive('heading', { level: 3 })} title="Heading 3">
+            <ToolbarButton mobile onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} isActive={editor.isActive('heading', { level: 3 })} title="Heading 3">
                 <Heading3 className="w-4 h-4" />
             </ToolbarButton>
 
             <ToolbarDivider />
 
-            <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} isActive={editor.isActive('bold')} title="Bold">
-                <Bold className="w-4 h-4" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} isActive={editor.isActive('italic')} title="Italic">
-                <Italic className="w-4 h-4" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleUnderline().run()} isActive={editor.isActive('underline')} title="Underline">
-                <UnderlineIcon className="w-4 h-4" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleStrike().run()} isActive={editor.isActive('strike')} title="Strikethrough">
-                <Strikethrough className="w-4 h-4" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleHighlight().run()} isActive={editor.isActive('highlight')} title="Highlight">
-                <Highlighter className="w-4 h-4" />
-            </ToolbarButton>
-
-            <ToolbarDivider />
-
-            <ToolbarButton onClick={() => editor.chain().focus().toggleBulletList().run()} isActive={editor.isActive('bulletList')} title="Bullet List">
+            <ToolbarButton mobile onClick={() => editor.chain().focus().toggleBulletList().run()} isActive={editor.isActive('bulletList')} title="Bullet List">
                 <List className="w-4 h-4" />
             </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleOrderedList().run()} isActive={editor.isActive('orderedList')} title="Ordered List">
+            <ToolbarButton mobile onClick={() => editor.chain().focus().toggleOrderedList().run()} isActive={editor.isActive('orderedList')} title="Ordered List">
                 <ListOrdered className="w-4 h-4" />
             </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleBlockquote().run()} isActive={editor.isActive('blockquote')} title="Blockquote">
-                <Quote className="w-4 h-4" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleCodeBlock().run()} isActive={editor.isActive('codeBlock')} title="Code Block">
-                <Code className="w-4 h-4" />
-            </ToolbarButton>
 
             <ToolbarDivider />
 
-            <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('left').run()} isActive={editor.isActive({ textAlign: 'left' })} title="Align Left">
-                <AlignLeft className="w-4 h-4" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('center').run()} isActive={editor.isActive({ textAlign: 'center' })} title="Align Center">
-                <AlignCenter className="w-4 h-4" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('right').run()} isActive={editor.isActive({ textAlign: 'right' })} title="Align Right">
-                <AlignRight className="w-4 h-4" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().setTextAlign('justify').run()} isActive={editor.isActive({ textAlign: 'justify' })} title="Justify">
-                <AlignJustify className="w-4 h-4" />
-            </ToolbarButton>
-
-            <ToolbarDivider />
-
-            <ToolbarButton onClick={setLink} isActive={editor.isActive('link')} title="Link">
+            <ToolbarButton mobile onClick={setLink} isActive={editor.isActive('link')} title="Link">
                 <LinkIcon className="w-4 h-4" />
             </ToolbarButton>
-            <ToolbarButton onClick={addImage} title="Image URL">
+            <ToolbarButton mobile onClick={addImage} title="Image URL">
                 <ImageIcon className="w-4 h-4" />
             </ToolbarButton>
-            <ToolbarButton onClick={() => fileInputRef.current?.click()} title={uploading ? 'Uploading...' : 'Upload Image'}>
+            <ToolbarButton mobile onClick={() => fileInputRef.current?.click()} title={uploading ? 'Uploading...' : 'Upload Image'}>
                 <ImageIcon className="w-4 h-4" />
                 <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileUpload} disabled={uploading} />
             </ToolbarButton>
-            <ToolbarButton onClick={() => setLibraryOpen(true)} title="Choose from Media Library">
+            <ToolbarButton mobile onClick={() => setLibraryOpen(true)} title="Choose from Media Library">
                 <i className="bi bi-images text-[14px]"></i>
             </ToolbarButton>
             <MediaLibraryPicker
@@ -209,29 +297,86 @@ function Toolbar({ editor, mediaLibrary = [] }) {
                 selectedId={null}
                 onSelect={handleLibrarySelect}
             />
-            <ToolbarButton onClick={addTable} title="Insert Table">
-                <TableIcon className="w-4 h-4" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Horizontal Rule">
-                <Minus className="w-4 h-4" />
-            </ToolbarButton>
 
-            <ToolbarDivider />
+            <button
+                type="button"
+                onClick={() => setMoreOpen((v) => !v)}
+                className="ml-auto px-2 py-1 rounded text-xs font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"
+            >
+                {moreOpen ? 'Less' : 'More'}
+            </button>
 
-            <ToolbarButton onClick={() => editor.chain().focus().clearNodes().unsetAllMarks().run()} title="Clear Formatting">
-                <RemoveFormatting className="w-4 h-4" />
-            </ToolbarButton>
+            {moreOpen && (
+                <>
+                    <ToolbarDivider />
 
-            <div className="ml-auto flex items-center gap-1">
-                <label className="text-xs text-gray-500 dark:text-gray-400 mr-1">Color:</label>
-                <input
-                    type="color"
-                    onChange={(e) => editor.chain().focus().setColor(e.target.value).run()}
-                    value={editor.getAttributes('textStyle').color || '#000000'}
-                    className="w-6 h-6 rounded cursor-pointer border-0 p-0"
-                    title="Text Color"
-                />
-            </div>
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} title="Undo">
+                        <Undo className="w-4 h-4" />
+                    </ToolbarButton>
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} title="Redo">
+                        <Redo className="w-4 h-4" />
+                    </ToolbarButton>
+
+                    <ToolbarDivider />
+
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().toggleStrike().run()} isActive={editor.isActive('strike')} title="Strikethrough">
+                        <Strikethrough className="w-4 h-4" />
+                    </ToolbarButton>
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().toggleHighlight().run()} isActive={editor.isActive('highlight')} title="Highlight">
+                        <Highlighter className="w-4 h-4" />
+                    </ToolbarButton>
+
+                    <ToolbarDivider />
+
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().toggleBlockquote().run()} isActive={editor.isActive('blockquote')} title="Blockquote">
+                        <Quote className="w-4 h-4" />
+                    </ToolbarButton>
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().toggleCodeBlock().run()} isActive={editor.isActive('codeBlock')} title="Code Block">
+                        <Code className="w-4 h-4" />
+                    </ToolbarButton>
+
+                    <ToolbarDivider />
+
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().setTextAlign('left').run()} isActive={editor.isActive({ textAlign: 'left' })} title="Align Left">
+                        <AlignLeft className="w-4 h-4" />
+                    </ToolbarButton>
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().setTextAlign('center').run()} isActive={editor.isActive({ textAlign: 'center' })} title="Align Center">
+                        <AlignCenter className="w-4 h-4" />
+                    </ToolbarButton>
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().setTextAlign('right').run()} isActive={editor.isActive({ textAlign: 'right' })} title="Align Right">
+                        <AlignRight className="w-4 h-4" />
+                    </ToolbarButton>
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().setTextAlign('justify').run()} isActive={editor.isActive({ textAlign: 'justify' })} title="Justify">
+                        <AlignJustify className="w-4 h-4" />
+                    </ToolbarButton>
+
+                    <ToolbarDivider />
+
+                    <ToolbarButton mobile onClick={addTable} title="Insert Table">
+                        <TableIcon className="w-4 h-4" />
+                    </ToolbarButton>
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Horizontal Rule">
+                        <Minus className="w-4 h-4" />
+                    </ToolbarButton>
+
+                    <ToolbarDivider />
+
+                    <ToolbarButton mobile onClick={() => editor.chain().focus().clearNodes().unsetAllMarks().run()} title="Clear Formatting">
+                        <RemoveFormatting className="w-4 h-4" />
+                    </ToolbarButton>
+
+                    <div className="w-full flex items-center gap-1 pt-1">
+                        <label className="text-xs text-gray-500 dark:text-gray-400 mr-1">Color:</label>
+                        <input
+                            type="color"
+                            onChange={(e) => editor.chain().focus().setColor(e.target.value).run()}
+                            value={editor.getAttributes('textStyle').color || '#000000'}
+                            className="w-6 h-6 rounded cursor-pointer border-0 p-0"
+                            title="Text Color"
+                        />
+                    </div>
+                </>
+            )}
         </div>
     );
 }
@@ -243,6 +388,8 @@ export default function RichTextEditor({
     className = '',
     minHeight = '200px',
     mediaLibrary = [],
+    mobile = false,
+    error = false,
 }) {
     const editor = useEditor({
         extensions: [
@@ -271,7 +418,7 @@ export default function RichTextEditor({
         },
         editorProps: {
             attributes: {
-                class: 'prose prose-sm sm:prose max-w-none dark:prose-invert focus:outline-none px-4 py-3',
+                class: `prose prose-sm sm:prose max-w-none dark:prose-invert focus:outline-none ${mobile ? 'px-3 py-2 text-[15px] leading-6 overflow-x-hidden' : 'px-4 py-3'}`,
                 style: `min-height: ${minHeight}`,
             },
         },
@@ -284,8 +431,8 @@ export default function RichTextEditor({
     }, [value]);
 
     return (
-        <div className={`border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden bg-white dark:bg-gray-900 ${className}`}>
-            <Toolbar editor={editor} mediaLibrary={mediaLibrary} />
+        <div className={`border rounded-lg overflow-hidden bg-white dark:bg-gray-900 ${error ? 'border-red-300 dark:border-red-700' : 'border-gray-300 dark:border-gray-700'} ${className}`}>
+            <Toolbar editor={editor} mediaLibrary={mediaLibrary} mobile={mobile} />
             <div className="editor-content">
                 <EditorContent editor={editor} />
             </div>

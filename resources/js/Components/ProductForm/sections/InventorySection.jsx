@@ -1,3 +1,4 @@
+import FormError from '../FormError';
 import { useEffect } from 'react';
 import { usePage } from '@inertiajs/react';
 import FormInput from '../FormInput';
@@ -91,7 +92,7 @@ export default function InventorySection({ data, setData, errors, isEdit = false
                             name="warehouse_id"
                             value={data.warehouse_id || ''}
                             onChange={(e) => setData('warehouse_id', e.target.value)}
-                            className="w-full rounded-lg border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900"
+                            className={`w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-900 ${errors.warehouse_id ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 dark:border-gray-700'}`}
                         >
                             {warehouses.map((wh) => (
                                 <option key={wh.id} value={wh.id}>
@@ -99,7 +100,7 @@ export default function InventorySection({ data, setData, errors, isEdit = false
                                 </option>
                             ))}
                         </select>
-                        {errors.warehouse_id && <p className="mt-1 text-xs text-red-600">{errors.warehouse_id}</p>}
+                        {errors.warehouse_id && <FormError>{errors.warehouse_id}</FormError>}
                         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                             Select where this stock is physically located
                         </p>

@@ -1,3 +1,4 @@
+import FormError from '../FormError';
 import RichTextEditor from '@/Components/editor/RichTextEditor';
 
 export default function DescriptionSection({ data, setData, errors, mediaLibrary = [] }) {
@@ -13,8 +14,9 @@ export default function DescriptionSection({ data, setData, errors, mediaLibrary
                 placeholder="Write a detailed product description..."
                 mediaLibrary={mediaLibrary}
                 minHeight="200px"
+                error={!!errors.description}
             />
-            {errors.description && <p className="mt-1 text-xs text-red-600">{errors.description}</p>}
+            {errors.description && <FormError>{errors.description}</FormError>}
         </div>
     );
 }
